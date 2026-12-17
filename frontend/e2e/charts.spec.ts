@@ -1,9 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
-const password = readFileSync('../.env', 'utf8')
-  .split(/\r?\n/)
-  .find((s) => s.startsWith('DEMO_PASSWORD='))!
-  .slice(14);
+import { demoPassword } from './demo-password';
+const password = demoPassword;
 
 for (const width of [1366, 390])
   for (const theme of ['light', 'dark']) {

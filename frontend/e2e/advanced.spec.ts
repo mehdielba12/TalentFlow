@@ -1,11 +1,9 @@
 import { test, expect, Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { demoPassword } from './demo-password';
 const password =
   process.env.DEMO_PASSWORD ||
-  readFileSync('../.env', 'utf8')
-    .split(/\r?\n/)
-    .find((line) => line.startsWith('DEMO_PASSWORD='))!
-    .slice(14);
+  demoPassword;
 async function login(page: Page, email: string) {
   await page.goto('/login');
   await page.getByLabel('Email', { exact: true }).fill(email);

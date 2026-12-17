@@ -2,12 +2,10 @@ import { test, expect, Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
+import { demoPassword } from './demo-password';
 const password =
   process.env.DEMO_PASSWORD ||
-  readFileSync('../.env', 'utf8')
-    .split(/\r?\n/)
-    .find((x) => x.startsWith('DEMO_PASSWORD='))!
-    .slice(14);
+  demoPassword;
 const mail = process.env.MAILPIT_URL || 'http://host.docker.internal:8025';
 const pdf = Buffer.from(
   '%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n',
