@@ -13,8 +13,14 @@
   "private": true,
   "packageManager": "npm@11.6.2",
   "overrides": {
-    "@angular/build": { "vite": "7.3.7" },
-    "@angular/cli": { "@modelcontextprotocol/sdk": "1.32.1" }
+    "@angular/build": {
+      "vite": "7.3.8"
+    },
+    "@angular/cli": {
+      "@modelcontextprotocol/sdk": "1.32.1"
+    },
+    "vite": "7.3.8",
+    "tar": "8.1.9"
   },
   "dependencies": {
     "@angular/cdk": "^21.2.14",
