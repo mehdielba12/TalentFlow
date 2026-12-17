@@ -1,9 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
-const password = readFileSync('../.env', 'utf8')
-  .split(/\r?\n/)
-  .find((line) => line.startsWith('DEMO_PASSWORD='))!
-  .slice(14);
+import { demoPassword } from './demo-password';
+const password = demoPassword;
 async function login(page: Page, email = 'manager@atlas.test') {
   await page.goto('/login');
   await page.getByLabel('Email', { exact: true }).fill(email);

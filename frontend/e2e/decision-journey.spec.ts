@@ -1,13 +1,11 @@
 import { test, expect, Page, APIRequestContext } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
+import { demoPassword } from './demo-password';
 
 const password =
   process.env.DEMO_PASSWORD ||
-  readFileSync('../.env', 'utf8')
-    .split(/\r?\n/)
-    .find((l) => l.startsWith('DEMO_PASSWORD='))!
-    .slice(14);
+  demoPassword;
 const mail = process.env.MAILPIT_URL || 'http://host.docker.internal:8025';
 const headers = { 'X-TalentFlow': 'web' };
 test.use({ actionTimeout: 15000 });
