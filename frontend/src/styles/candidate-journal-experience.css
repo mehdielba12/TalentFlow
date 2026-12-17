@@ -1,0 +1,668 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.auth-busy-dot,
+.journal-loading-line {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: auth-spin 0.8s linear infinite;
+}
+.journal-workspace.candidate-journal {
+  padding-top: 24px;
+  margin-top: 24px;
+  border-color: var(--line);
+}
+.journal-workspace-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.journal-workspace-heading h3 {
+  margin: 7px 0 9px;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+.journal-workspace-heading p {
+  margin: 0;
+  max-width: 530px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.journal-workspace-heading > button {
+  flex-shrink: 0;
+  padding: 0;
+  font-size: 12px;
+}
+.journal-journey-panel {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--canvas);
+}
+.journal-journey-heading,
+.journal-feed-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.journal-journey-heading > span {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+.journal-journey-heading > strong {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.journal-path.journey-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 24px 0;
+}
+.journal-path.journey-steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  font-size: 11px;
+}
+.journal-path.journey-steps li:not(:last-child):after {
+  content: '';
+  display: block;
+  position: absolute;
+  width: calc(100% - 35px);
+  left: 38px;
+  top: 15px;
+  height: 1px;
+  background: var(--line);
+}
+.journal-path .step-dot {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  font-size: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+}
+.journal-path .step-dot tf-icon {
+  width: 16px;
+  height: 16px;
+}
+.journal-path li.reached .step-dot {
+  background: var(--sage);
+  color: var(--primary);
+  border-color: var(--line);
+}
+.journal-path li.current .step-dot {
+  background: var(--primary);
+  color: var(--surface);
+  outline: 3px solid var(--sage);
+  outline-offset: 3px;
+}
+.journal-path li > strong {
+  line-height: 1.6;
+  font-size: 11px;
+  font-weight: 500;
+}
+.journal-path li > small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+.journal-journey-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding-top: 16px;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
+.journal-journey-note > tf-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.journal-ending.journey-ending {
+  display: flex;
+  gap: 12px;
+  padding: 17px;
+  border-color: var(--line);
+  border-radius: 9px;
+}
+.journal-ending strong {
+  font-size: 13px;
+}
+.journal-ending p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.journal-meetings-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  color: var(--primary);
+}
+.journal-meetings-heading h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+.journal-next-meeting.meeting-preparation {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: var(--sage);
+  border-radius: 10px;
+}
+.journal-next-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 48px;
+  border-radius: 8px;
+  padding: 7px 5px;
+  background: var(--surface);
+  color: var(--primary);
+}
+.journal-next-date strong {
+  font-size: 24px;
+  line-height: 1.4;
+}
+.journal-next-date span {
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.journal-next-meeting h4 {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 8px 0;
+}
+.journal-next-meeting p {
+  margin: 5px 0 9px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.journal-next-meeting small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.journal-composer.journal-editor {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 22px 0 28px;
+  background: var(--surface);
+}
+.journal-composer-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--canvas);
+}
+.journal-composer-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--primary);
+  background: var(--surface);
+}
+.journal-composer-heading h4 {
+  margin: 0 0 5px;
+  font-size: 14px;
+}
+.journal-composer-heading p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+.journal-private-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.journal-private-label tf-icon {
+  width: 14px;
+  height: 14px;
+}
+.journal-composer-body {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+}
+.journal-composer-body label {
+  margin: 0;
+  font-size: 12px;
+}
+.journal-composer-body select,
+.journal-composer-body textarea {
+  margin-top: 7px;
+  font-size: 13px;
+}
+.journal-composer-body textarea {
+  line-height: 1.8;
+  resize: vertical;
+  min-height: 140px;
+}
+.journal-kind-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+.journal-stage-context {
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+}
+.journal-stage-context > span {
+  display: block;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.6px;
+}
+.journal-stage-context strong {
+  display: block;
+  margin-top: 7px;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--primary);
+}
+.journal-composer-helper {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -9px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.journal-composer-helper > span:last-child {
+  white-space: nowrap;
+}
+.journal-composer-footer {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--canvas);
+}
+.journal-composer-footer > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.journal-composer-footer > span tf-icon {
+  width: 14px;
+  height: 14px;
+}
+.journal-composer-footer button {
+  font-size: 12px;
+}
+.journal-feed-heading {
+  margin: 24px 0 16px;
+}
+.journal-feed-heading h4 {
+  margin: 0;
+  font-size: 13px;
+}
+.journal-feed-heading > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.journal-timeline {
+  position: relative;
+  padding-left: 38px;
+}
+.journal-timeline:before {
+  content: '';
+  position: absolute;
+  width: 1px;
+  top: 17px;
+  bottom: 20px;
+  left: 13px;
+  background: var(--line);
+}
+.journal-entry.journal-card {
+  position: relative;
+  margin: 0 0 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.journal-entry-marker {
+  position: absolute;
+  left: -39px;
+  top: 18px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--primary);
+}
+.journal-entry-marker tf-icon {
+  width: 14px;
+  height: 14px;
+}
+.journal-entry.draft {
+  border-style: dashed;
+}
+.journal-entry[data-kind='Preparation'] {
+  border-top: 3px solid var(--primary);
+}
+.journal-entry[data-kind='Feedback'] {
+  border-top: 3px solid var(--warning);
+}
+.journal-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.journal-entry-meta .eyebrow {
+  font-size: 9px;
+  letter-spacing: 0.6px;
+}
+.journal-entry-meta > time {
+  font-size: 10px;
+  color: var(--muted);
+}
+.journal-entry h4 {
+  margin: 14px 0;
+  font-size: 16px;
+  letter-spacing: -0.2px;
+}
+.journal-entry .journal-body {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.journal-entry-meeting {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  margin: 0 0 16px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.journal-entry-meeting > tf-icon {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.journal-entry-meeting strong {
+  font-size: 12px;
+  color: var(--ink);
+  font-weight: 500;
+}
+.journal-entry-meeting p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.journal-entry-meeting .badge {
+  margin-top: 9px;
+}
+.journal-entry-actions {
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.journal-entry-actions button {
+  font-size: 12px;
+}
+.journal-review.journal-approval {
+  padding: 16px;
+  margin-top: 18px;
+  border: 1px solid var(--control-line);
+  border-radius: 9px;
+  background: var(--canvas);
+}
+.journal-review-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--primary);
+}
+.journal-review-heading strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+.journal-review > p {
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.journal-review .check-label {
+  font-size: 12px;
+  align-items: flex-start;
+  line-height: 1.8;
+}
+.journal-review input {
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.journal-review > button {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.journal-empty-state.journal-empty {
+  position: relative;
+  margin: 0 0 0 -38px;
+  padding: 32px 20px;
+  text-align: center;
+  border: 1px dashed var(--control-line);
+  border-radius: 10px;
+  background: var(--canvas);
+}
+.journal-empty-state > span {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--primary);
+  background: var(--surface);
+}
+.journal-empty-state > strong {
+  display: block;
+  color: var(--ink);
+  font-size: 14px;
+}
+.journal-empty-state > p {
+  max-width: 430px;
+  margin: 9px auto 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.journal-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  margin: 18px 0;
+  border-radius: 8px;
+  background: var(--canvas);
+  color: var(--muted);
+  font-size: 12px;
+}
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 768px) {
+  .journal-workspace-heading {
+    flex-wrap: wrap;
+  }
+  .journal-workspace-heading h3 {
+    font-size: 18px;
+  }
+  .journal-composer-heading {
+    flex-wrap: wrap;
+  }
+  .journal-private-label {
+    margin-left: 48px;
+  }
+  .journal-composer-footer {
+    flex-wrap: wrap;
+  }
+  .journal-composer-footer > .actions {
+    width: 100%;
+  }
+}
+@media (max-width: 520px) {
+  .journal-journey-panel {
+    padding: 16px;
+  }
+  .journal-path.journey-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .journal-path.journey-steps li {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 3px 12px;
+    align-items: center;
+  }
+  .journal-path li > .step-dot {
+    grid-column: 1;
+    grid-row: 1/3;
+  }
+  .journal-path li > strong,
+  .journal-path li > small {
+    grid-column: 2;
+  }
+  .journal-path.journey-steps li:not(:last-child):after {
+    width: 1px;
+    height: 16px;
+    left: 15px;
+    top: 35px;
+  }
+  .journal-next-meeting.meeting-preparation {
+    gap: 12px;
+    padding: 14px;
+  }
+  .journal-next-meeting h4 {
+    font-size: 13px;
+  }
+  .journal-next-date {
+    flex-basis: 40px;
+  }
+  .journal-composer-heading,
+  .journal-composer-body {
+    padding: 15px;
+  }
+  .journal-composer-heading h4 {
+    font-size: 13px;
+  }
+  .journal-composer-heading p {
+    font-size: 10px;
+  }
+  .journal-private-label {
+    margin-left: 0;
+  }
+  .journal-kind-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .journal-stage-context {
+    padding-left: 0;
+    border: 0;
+  }
+  .journal-stage-context > span {
+    display: inline;
+    margin-right: 10px;
+  }
+  .journal-stage-context strong {
+    display: inline;
+    margin-top: 0;
+  }
+  .journal-composer-body .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .journal-composer-footer {
+    padding: 14px 15px;
+  }
+  .journal-timeline {
+    padding-left: 30px;
+  }
+  .journal-timeline:before {
+    left: 10px;
+  }
+  .journal-entry.journal-card {
+    padding: 16px;
+  }
+  .journal-entry-marker {
+    left: -31px;
+    width: 23px;
+    height: 25px;
+    border-radius: 6px;
+  }
+  .journal-entry h4 {
+    font-size: 14px;
+  }
+  .journal-entry .journal-body {
+    font-size: 12px;
+  }
+  .journal-empty-state.journal-empty {
+    margin-left: -30px;
+    padding: 26px 16px;
+  }
+  .journal-review.journal-approval {
+    padding: 13px;
+  }
+  .journal-review .check-label {
+    gap: 9px;
+  }
+}

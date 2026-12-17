@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Applied migrations are checksummed; preserve their exact bytes on every host.
+*.sql -text
+*.png binary

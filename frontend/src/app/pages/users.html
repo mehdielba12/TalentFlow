@@ -1,0 +1,289 @@
+<div class="admin-page team-page">
+  <tf-page-header
+    title="Équipe & notifications"
+    eyebrow="ESPACE DE TRAVAIL / ÉQUIPE"
+    description="Les bonnes personnes, avec les bons accès, pour recruter ensemble."
+  >
+    <button class="secondary" (click)="reload()" [disabled]="s.busy()">
+      <tf-icon name="activity" /> Actualiser
+    </button>
+    <button
+      class="primary"
+      (click)="inviteOpen.set(!inviteOpen())"
+      [attr.aria-expanded]="inviteOpen()"
+      aria-controls="team-invitation"
+    >
+      <tf-icon name="plus" /> Inviter un membre
+    </button>
+  </tf-page-header>
+  <section class="team-intro">
+    <div class="admin-icon-tile"><tf-icon name="people" /></div>
+    <div>
+      <span class="admin-kicker">{{ s.session()?.companyName }}</span>
+      <h2>Une équipe, un recrutement partagé.</h2>
+      <p>Centralisez les accès et suivez les invitations de votre entreprise.</p>
+    </div>
+    <div class="admin-security-note">
+      <tf-icon name="shield" /><span
+        >Accès gérés<br /><strong>par rôle et par entreprise</strong></span
+      >
+    </div>
+  </section>
+  <details
+    id="team-invitation"
+    class="panel disclosure-panel invite-panel"
+    [open]="inviteOpen()"
+    (toggle)="inviteOpen.set($any($event.target).open)"
+  >
+    <summary>
+      <div>
+        <h2>Inviter un collègue</h2>
+        <p class="muted">Un lien personnel lui permettra de rejoindre votre équipe.</p>
+      </div>
+    </summary>
+    <div class="invitation-layout">
+      <form (ngSubmit)="s.sendInvitation()" #form="ngForm">
+        <div class="form-grid">
+          <label
+            >Nom<input
+              name="name"
+              [(ngModel)]="s.invite.name"
+              required
+              maxlength="120"
+              placeholder="Nom et prénom"
+              autocomplete="name"
+          /></label>
+          <label
+            >Email<input
+              name="email"
+              type="email"
+              [(ngModel)]="s.invite.email"
+              required
+              email
+              maxlength="200"
+              placeholder="prenom@entreprise.com"
+              autocomplete="email"
+          /></label>
+        </div>
+        <label
+          >Rôle<select name="role" [(ngModel)]="s.invite.role">
+            <option value="Recruiter">Recruteur</option>
+            <option value="Viewer">Lecteur</option>
+            <option value="Manager">Responsable</option>
+          </select></label
+        >
+        <div class="actions">
+          <button class="primary" [disabled]="s.busy() || form.invalid">
+            Envoyer l’invitation →
+          </button>
+        </div>
+      </form>
+      <aside class="role-guide">
+        <span class="admin-kicker">CHOISIR LE BON ACCÈS</span>
+        <dl>
+          <div>
+            <dt>Responsable</dt>
+            <dd>Recrutement, équipe et configuration.</dd>
+          </div>
+          <div>
+            <dt>Recruteur</dt>
+            <dd>Gestion des offres, dossiers et entretiens.</dd>
+          </div>
+          <div>
+            <dt>Lecteur</dt>
+            <dd>Consultation des informations de recrutement.</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </details>
+  <section class="panel team-directory">
+    <div class="admin-section-heading">
+      <div>
+        <h2>Membres de l’équipe</h2>
+        <p class="muted">Gérez les rôles et les accès de chaque collaborateur.</p>
+      </div>
+      <span class="admin-count">{{ total() }} résultat(s)</span>
+    </div>
+    <tf-list-toolbar
+      kind="users"
+      [model]="items()"
+      [refreshKey]="s.adminUsers()"
+      (rows)="items.set($event)"
+      (totalChange)="total.set($event)"
+    />
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Collaborateur</th>
+            <th>Email</th>
+            <th>Rôle</th>
+            <th>Accès</th>
+            <th><span class="admin-sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of items(); track u.id) {
+            <tr>
+              <td>
+                <div class="admin-person">
+                  <tf-avatar [name]="u.name" />
+                  <div>
+                    <strong>{{ u.name }}</strong>
+                    @if (u.id === s.session()?.id) {
+                      <small>Vous</small>
+                    }
+                  </div>
+                </div>
+              </td>
+              <td class="admin-email">{{ u.email }}</td>
+              <td>
+                <select
+                  [value]="u.role"
+                  (change)="s.updateUser(u, $any($event.target).value, u.active)"
+                  [disabled]="s.busy()"
+                  [attr.aria-label]="'Rôle de ' + u.name"
+                >
+                  <option value="Manager">Responsable</option>
+                  <option value="Recruiter">Recruteur</option>
+                  <option value="Viewer">Lecteur</option>
+                </select>
+              </td>
+              <td>
+                <span class="admin-status" [class.is-good]="u.active">{{
+                  u.active ? 'Actif' : 'Désactivé'
+                }}</span>
+              </td>
+              <td>
+                <button
+                  class="link"
+                  (click)="s.updateUser(u, u.role, !u.active)"
+                  [disabled]="s.busy()"
+                >
+                  {{ u.active ? 'Désactiver' : 'Réactiver' }}
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">
+                <tf-empty-state
+                  icon="people"
+                  title="Aucun membre dans cette sélection"
+                  description="Essayez un autre nom, email ou rôle dans les filtres."
+                />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <div class="admin-secondary-grid">
+    <section class="panel">
+      <div class="admin-section-heading">
+        <div class="admin-heading-with-icon">
+          <tf-icon name="mail" />
+          <div>
+            <h2>Invitations</h2>
+            <p class="muted">Les accès envoyés à vos futurs collègues.</p>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Rôle</th>
+              <th>Statut</th>
+              <th>Expiration</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (i of s.invitations(); track i.id) {
+              <tr>
+                <td class="admin-email">{{ i.email }}</td>
+                <td>{{ s.label(i.role) }}</td>
+                <td>
+                  <span
+                    class="admin-status"
+                    [class.is-good]="!!i.used_at"
+                    [class.is-warning]="invitationState(i.used_at, i.expires_at) === 'Expirée'"
+                    >{{ invitationState(i.used_at, i.expires_at) }}</span
+                  >
+                </td>
+                <td class="admin-date">{{ i.expires_at | date: 'dd/MM/yyyy' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4">
+                  <div class="admin-quiet-empty">
+                    <tf-icon name="mail" /><strong>Aucune invitation pour le moment</strong>
+                    <p>Invitez un collègue pour commencer à collaborer.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="admin-section-heading">
+        <div class="admin-heading-with-icon">
+          <tf-icon name="activity" />
+          <div>
+            <h2>Suivi des emails</h2>
+            <p class="muted">Consultez les livraisons et relancez les échecs.</p>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Destinataire</th>
+              <th>Objet</th>
+              <th>État</th>
+              <th><span class="admin-sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (n of s.notifications(); track n.id) {
+              <tr>
+                <td class="admin-email">{{ n.recipient }}</td>
+                <td>{{ n.subject }}</td>
+                <td>
+                  <span
+                    class="admin-status"
+                    [class.is-good]="!!n.sent_at"
+                    [class.is-warning]="!n.sent_at && !n.cancelled_at && n.attempts >= 8"
+                    >{{ n.cancelled_at ? 'Annulé · suivi actualisé' : n.sent_at ? 'Envoyé' : n.attempts >= 8 ? 'Échec' : 'En attente' }}</span
+                  >
+                </td>
+                <td>
+                  @if (!n.sent_at && !n.cancelled_at && n.attempts >= 8) {
+                    <button class="link" (click)="s.retryNotification(n.id)" [disabled]="s.busy()">
+                      Réessayer
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4">
+                  <div class="admin-quiet-empty">
+                    <tf-icon name="check" /><strong>Les livraisons apparaîtront ici</strong>
+                    <p>Vous pourrez suivre les prochains emails de votre entreprise.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>

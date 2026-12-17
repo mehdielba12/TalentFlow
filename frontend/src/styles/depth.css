@@ -1,0 +1,269 @@
+/*
+ * Depth system. Three levels: "scene" (tf-scene, public and auth routes, lazy),
+ * "relief" (tilt, plinths, thick charts) and "flat" (elevation only, no rotation).
+ * One light source, top left; perspectives come from --perspective-near / --perspective-far.
+ */
+
+/* Flat: named elevations */
+.workspace-collection,
+.admin-page .panel,
+.candidate-section {
+  box-shadow: var(--elev-1);
+}
+
+/* Relief: depth cards (KPIs and grid cards) */
+.stat-card,
+.depth-card {
+  position: relative;
+  background: linear-gradient(
+    150deg,
+    var(--surface),
+    color-mix(in srgb, var(--surface) 95%, var(--primary))
+  );
+  box-shadow: var(--elev-1);
+}
+.stat-card::after,
+.depth-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--glare-x, 30%) var(--glare-y, 0%),
+    color-mix(in srgb, var(--white) 35%, transparent),
+    transparent 55%
+  );
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+/* Relief: pointer tilt ([tfTilt]) */
+[data-tilt] {
+  transform: perspective(var(--perspective-near)) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg))
+    translateY(var(--lift, 0px));
+  transition:
+    transform var(--dur-base) var(--ease-spring),
+    box-shadow var(--dur-base) var(--ease-out);
+  will-change: auto;
+}
+[data-tilt].tilting {
+  --lift: -3px;
+  box-shadow: var(--elev-2);
+  transition-duration: var(--dur-instant), var(--dur-base);
+  will-change: transform;
+}
+[data-tilt].tilting::after {
+  opacity: 1;
+}
+
+/* Relief: plinths under icons, avatars and logos */
+.plinth,
+.stat-heading > .tf-icon,
+.workspace-icon,
+.admin-icon-tile,
+.candidate-section-icon {
+  display: inline-grid;
+  place-items: center;
+  background: linear-gradient(
+    140deg,
+    var(--sage),
+    color-mix(in srgb, var(--sage) 75%, var(--primary))
+  );
+  color: var(--primary);
+  box-shadow:
+    inset 1px 1px 0 var(--edge-light),
+    2px 3px 0 color-mix(in srgb, var(--primary) 22%, var(--surface)),
+    0 8px 16px -6px color-mix(in srgb, var(--shadow-tint) 25%, transparent);
+  transform: perspective(var(--perspective-near)) rotateX(8deg) rotateY(-14deg);
+}
+.plinth {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+}
+.plinth[data-tone='accent'],
+.candidate-avatar,
+.workspace-monogram {
+  background: linear-gradient(135deg, var(--accent-200), var(--accent-400));
+  color: var(--brand-800);
+  box-shadow:
+    inset 1px 1px 0 var(--on-brand),
+    3px 4px 0 var(--moss),
+    0 10px 20px color-mix(in srgb, var(--brand-950) 20%, transparent);
+}
+.candidate-avatar,
+.workspace-monogram {
+  transform: perspective(var(--perspective-near)) rotateX(8deg) rotateY(-14deg);
+}
+.plinth[data-tone='quiet'] {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+/* Logo */
+.tf-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+}
+.tf-logo svg {
+  width: var(--logo-size, 30px);
+  height: var(--logo-size, 30px);
+  flex: 0 0 var(--logo-size, 30px);
+  overflow: visible;
+  filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--brand-950) 35%, transparent));
+}
+.logo-top {
+  fill: var(--accent-200);
+}
+.logo-left {
+  fill: var(--accent-400);
+}
+.logo-right {
+  fill: var(--moss);
+}
+.logo-dot {
+  fill: var(--brand-500);
+}
+.logo-t {
+  fill: var(--brand-800);
+}
+.tf-logo.animated svg {
+  animation: logo-arrive var(--dur-scene) var(--ease-spring) both;
+}
+@keyframes logo-arrive {
+  from {
+    opacity: 0;
+    transform: perspective(var(--perspective-near)) rotateY(-90deg) translateY(6px);
+  }
+}
+
+/* App shell */
+.sidebar {
+  background:
+    radial-gradient(
+      ellipse at 0 0,
+      color-mix(in srgb, var(--brand-500) 22%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--brand-800), var(--brand-950));
+  box-shadow: inset -1px 0 0 var(--sidebar-line);
+}
+.sidebar nav button {
+  position: relative;
+}
+.sidebar nav button.active {
+  background: color-mix(in srgb, var(--white) 9%, transparent);
+  border-color: transparent;
+  color: var(--white);
+  font-weight: 650;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--on-brand) 18%, transparent),
+    0 8px 16px color-mix(in srgb, var(--brand-950) 30%, transparent);
+}
+.sidebar nav button.active .tf-icon {
+  color: var(--accent-400);
+}
+.sidebar nav button.active::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-400);
+  box-shadow: 0 0 12px var(--accent-400);
+}
+.topbar {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface) 60%, transparent),
+    transparent
+  );
+  backdrop-filter: blur(8px);
+}
+.focus-strip .panel,
+.candidate-profile {
+  background:
+    radial-gradient(ellipse at 90% 10%, var(--accent-glow), transparent 60%), var(--forest-dark);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--accent-200) 14%, transparent),
+    var(--elev-2);
+}
+.primary {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--white) 16%, transparent),
+    0 2px 0 color-mix(in srgb, var(--primary) 60%, var(--black)),
+    0 8px 18px -8px color-mix(in srgb, var(--primary) 60%, transparent);
+}
+.primary:active {
+  transform: translateY(1px);
+}
+
+/* Relief: drag and drop lifts the card to --elev-4 */
+.cdk-drag-preview {
+  box-shadow: var(--elev-4) !important;
+  transform-origin: 50% 0;
+  rotate: 2deg;
+}
+.cdk-drag-animating {
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+/* Glass panels (command palette, popovers on scenes) */
+
+/* Loading: the logo cube turns a quarter */
+.tf-loader {
+  width: 22px;
+  height: 22px;
+  display: inline-block;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--accent-200), var(--accent-400));
+  box-shadow: 2px 3px 0 var(--moss);
+  animation: loader-turn 1.2s var(--ease-in-out) infinite;
+}
+@keyframes loader-turn {
+  50% {
+    transform: perspective(var(--perspective-near)) rotateY(90deg) rotateX(12deg);
+  }
+  100% {
+    transform: perspective(var(--perspective-near)) rotateY(180deg);
+  }
+}
+
+/* Relief: kanban rails sit slightly below the page, cards stand on them */
+.kanban-column {
+  background: color-mix(in srgb, var(--canvas) 80%, var(--line));
+  box-shadow:
+    inset 0 2px 6px color-mix(in srgb, var(--shadow-tint) 8%, transparent),
+    inset 0 -1px 0 var(--edge-light);
+}
+.kanban-card {
+  box-shadow: var(--elev-1);
+  transition:
+    box-shadow var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+.kanban-card:hover {
+  box-shadow: var(--elev-2);
+  transform: translateY(-2px);
+}
+
+/* Empty states: a small lime cube on its plinth */
+.empty:not(td)::before {
+  content: '';
+  width: 34px;
+  height: 34px;
+  margin-bottom: var(--space-2);
+  border-radius: 9px;
+  background: linear-gradient(140deg, var(--accent-200), var(--accent-400));
+  box-shadow:
+    inset 1px 1px 0 var(--on-brand),
+    4px 5px 0 var(--moss),
+    0 16px 24px -8px color-mix(in srgb, var(--shadow-tint) 35%, transparent);
+  transform: perspective(var(--perspective-near)) rotateX(14deg) rotateY(-24deg) rotateZ(-4deg);
+}

@@ -1,0 +1,423 @@
+<div class="recruiter-workspace interviews-workspace">
+  <tf-page-header
+    title="Entretiens"
+    eyebrow="FAITES PLACE AUX RENCONTRES"
+    description="Un agenda partagé, des échanges préparés, des décisions éclairées."
+  >
+    @if (s.canWrite()) {
+      <button class="primary workspace-primary" (click)="openPlanner()">
+        <tf-icon name="plus" /> Nouvel entretien
+      </button>
+    }
+  </tf-page-header>
+
+  @if (s.canWrite()) {
+    <details #scheduler class="panel disclosure-panel interview-planner" id="interview-planner">
+      <summary>
+        <span class="workspace-icon"><tf-icon name="calendar" /></span>
+        <div>
+          <h2>Planifier un entretien</h2>
+          <p class="muted">Une candidature, un créneau et la bonne personne autour de la table.</p>
+        </div>
+        <span class="planner-toggle"><tf-icon name="plus" /></span>
+      </summary>
+      <div class="planner-body">
+        <aside class="planner-guide">
+          <span class="eyebrow">UNE RENCONTRE EN 3 ÉTAPES</span>
+          <ol>
+            <li>
+              <span>01</span>
+              <div>
+                <strong>Les participants</strong>
+                <p>Retrouvez le candidat et son interviewer.</p>
+              </div>
+            </li>
+            <li>
+              <span>02</span>
+              <div>
+                <strong>Le bon créneau</strong>
+                <p>Précisez les heures de début et de fin.</p>
+              </div>
+            </li>
+            <li>
+              <span>03</span>
+              <div>
+                <strong>Le lieu de l’échange</strong>
+                <p>Ajoutez une adresse ou un lien de visioconférence.</p>
+              </div>
+            </li>
+          </ol>
+          <p class="editor-note">
+            <tf-icon name="shield" /><span
+              >Les chevauchements d’un interviewer sont contrôlés à l’enregistrement.</span
+            >
+          </p>
+        </aside>
+        <div class="planner-fields">
+          <div class="form-grid selector-search">
+            <label
+              >Rechercher une candidature<input
+                (input)="selectorSearch.next({ kind: 'candidates', q: $any($event.target).value })"
+                placeholder="Nom du candidat ou poste…"
+            /></label>
+            <label
+              >Rechercher un interviewer<input
+                (input)="
+                  selectorSearch.next({ kind: 'interviewers', q: $any($event.target).value })
+                "
+                placeholder="Nom d’un membre de l’équipe…"
+            /></label>
+          </div>
+          @if (!s.interviewCandidates().length) {
+            <div class="planner-empty">
+              <tf-icon name="people" />
+              <p>
+                Faites passer une candidature à l’étape « Entretien » pour planifier une rencontre.
+                Si une recherche est active, essayez un autre nom.
+              </p>
+            </div>
+          } @else {
+            <form (ngSubmit)="s.schedule()" #interviewForm="ngForm">
+              <div class="form-grid">
+                <label
+                  >Candidature<select
+                    name="applicationId"
+                    [(ngModel)]="s.interview.applicationId"
+                    required
+                  >
+                    <option value="">Choisir un candidat</option>
+                    @for (a of s.interviewCandidates(); track a.id) {
+                      <option [value]="a.id">{{ a.label }}</option>
+                    }
+                  </select></label
+                >
+                <label
+                  >Interviewer<select
+                    name="interviewerId"
+                    [(ngModel)]="s.interview.interviewerId"
+                    required
+                  >
+                    <option value="">Choisir un membre de l’équipe</option>
+                    @for (u of s.interviewers(); track u.id) {
+                      <option [value]="u.id">{{ u.label }}</option>
+                    }
+                  </select></label
+                >
+                <label
+                  >Début<input
+                    name="startsAt"
+                    type="datetime-local"
+                    [(ngModel)]="s.interview.startsAt"
+                    required
+                /></label>
+                <label
+                  >Fin<input
+                    name="endsAt"
+                    type="datetime-local"
+                    [(ngModel)]="s.interview.endsAt"
+                    required
+                /></label>
+              </div>
+              <label
+                >Lieu ou lien de visioconférence<input
+                  name="location"
+                  [(ngModel)]="s.interview.location"
+                  required
+                  maxlength="300"
+                  placeholder="Adresse, salle ou lien de visioconférence"
+              /></label>
+              <div class="actions editor-actions">
+                <span class="form-timezone"
+                  ><tf-icon name="clock" /> Heures de votre fuseau local</span
+                ><button class="primary" [disabled]="s.busy() || interviewForm.invalid">
+                  Planifier l’entretien
+                </button>
+              </div>
+            </form>
+          }
+        </div>
+      </div>
+    </details>
+  }
+
+  <section class="workspace-collection" aria-labelledby="meetings-title">
+    <div class="collection-heading">
+      <div class="collection-title">
+        <span class="workspace-icon"><tf-icon name="calendar" /></span>
+        <div>
+          <h2 id="meetings-title">Planning des rencontres</h2>
+          <p>Les heures sont affichées dans votre fuseau local.</p>
+        </div>
+      </div>
+      @if (view() === 'list' && total() !== null) {
+        <span class="result-count"
+          >{{ total() }} entretien{{ total() === 1 ? '' : 's' }}
+          <small>dans cette recherche</small></span
+        >
+      }
+    </div>
+    <div [hidden]="view() !== 'list'">
+      <tf-list-toolbar
+        #interviewsList
+        kind="interviews"
+        [model]="items()"
+        [refreshKey]="s.interviewsRevision()"
+        (rows)="items.set($event)"
+        (totalChange)="total.set($event)"
+      />
+    </div>
+    <div class="collection-viewbar calendar-viewbar">
+      <div class="view-switch" aria-label="Vue du planning">
+        <button [attr.aria-pressed]="view() === 'list'" (click)="view.set('list')">
+          <tf-icon name="file" />Liste</button
+        ><button [attr.aria-pressed]="view() === 'week'" (click)="view.set('week')">
+          <tf-icon name="calendar" />Semaine</button
+        ><button [attr.aria-pressed]="view() === 'day'" (click)="view.set('day'); week.set(0)">
+          Jour
+        </button>
+      </div>
+      @if (view() !== 'list') {
+        <div class="actions calendar-navigation">
+          <button class="secondary" (click)="week.set(week() - 1)">
+            {{ view() === 'day' ? '← Jour précédent' : '← Semaine précédente' }}</button
+          ><button class="secondary" (click)="week.set(0)">Aujourd’hui</button
+          ><button class="secondary" (click)="week.set(week() + 1)">
+            {{ view() === 'day' ? 'Jour suivant →' : 'Semaine suivante →' }}
+          </button>
+        </div>
+      } @else {
+        <p class="view-context">
+          <tf-icon name="clock" /><span>Dates, participants et évaluations au même endroit.</span>
+        </p>
+      }
+    </div>
+    @if (view() !== 'list') {
+      <div class="calendar-period">
+        <div>
+          <span class="eyebrow">{{ view() === 'day' ? 'VOTRE JOURNÉE' : 'VOTRE SEMAINE' }}</span>
+          <h3>
+            {{ days()[0] | date: 'dd MMM yyyy' }}
+            @if (view() === 'week') {
+              <span> — {{ days()[6] | date: 'dd MMM yyyy' }}</span>
+            }
+          </h3>
+          <p>{{ calendarTotal() }} entretiens dans la période · Heures locales</p>
+        </div>
+        <div class="calendar-legend">
+          <span><i></i>Entretien</span
+          ><span><i class="conflict-key"></i>Conflit avec le brouillon</span>
+        </div>
+      </div>
+      @if (calendarLoading()) {
+        <tf-skeleton class="loading" layout="calendar" />
+      }
+      <div class="week-wrap calendar-surface">
+        <div
+          class="week-grid"
+          [class.calendar-day]="view() === 'day'"
+          [style.grid-template-columns]="view() === 'day' ? '64px minmax(200px, 1fr)' : ''"
+          role="region"
+          aria-label="Calendrier hebdomadaire"
+          [attr.aria-busy]="calendarLoading()"
+        >
+          <div class="week-label">Heure</div>
+          @for (day of days(); track day.getTime()) {
+            <div class="week-label" [class.calendar-today]="isToday(day)">
+              <span>{{ day | date: 'EEE' }}</span
+              ><strong>{{ day | date: 'dd' }}</strong>
+            </div>
+          }
+          @for (hour of hours; track hour) {
+            <div class="week-time">{{ hour }}:00</div>
+            @for (day of days(); track day.getTime()) {
+              <div class="week-slot" [class.today-slot]="isToday(day)">
+                @for (i of slot(day, hour); track i.id) {
+                  <button
+                    class="calendar-event"
+                    [class.cancelled]="i.cancelled"
+                    [class.conflict]="conflict(i)"
+                    (click)="view.set('list')"
+                    [attr.aria-label]="i.candidate + ', voir dans la liste'"
+                  >
+                    <strong
+                      >{{ i.starts_at | date: 'HH:mm' }}–{{ i.ends_at | date: 'HH:mm' }}</strong
+                    ><span>{{ i.candidate }}</span
+                    ><span>{{ i.interviewer }}</span>
+                    @if (i.cancelled) {
+                      <span>Annulé</span>
+                    }
+                  </button>
+                }
+              </div>
+            }
+          }
+        </div>
+      </div>
+      @if (calendar().length < calendarTotal()) {
+        <div class="calendar-more">
+          <button class="secondary" [disabled]="calendarLoading()" (click)="loadCalendar(true)">
+            Charger plus d’entretiens</button
+          ><span>{{ calendar().length }} sur {{ calendarTotal() }} entretiens chargés</span>
+        </div>
+      }
+    } @else {
+      <div class="meeting-list">
+        @for (i of items(); track i.id) {
+          <article class="interview-row meeting-card" [class.meeting-cancelled]="i.cancelled">
+            <div class="date-tile">
+              <span>{{ i.starts_at | date: 'EEE' }}</span
+              ><strong>{{ i.starts_at | date: 'dd' }}</strong
+              ><span>{{ i.starts_at | date: 'MMM yyyy' }}</span>
+            </div>
+            <div class="grow meeting-person">
+              <div class="meeting-person-top">
+                <h3>{{ i.candidate }}</h3>
+                @if (i.cancelled) {
+                  <span class="badge" data-status="Closed">Annulé</span>
+                } @else {
+                  <span
+                    class="badge"
+                    [attr.data-status]="
+                      i.outcome === 'Positive'
+                        ? 'Hired'
+                        : i.outcome === 'Negative'
+                          ? 'Rejected'
+                          : 'Interview'
+                    "
+                    >{{
+                      i.outcome === 'Pending' || !i.outcome ? 'Planifié' : s.label(i.outcome)
+                    }}</span
+                  >
+                }
+              </div>
+              <p class="meeting-role">{{ i.job_title }}</p>
+              <div class="meeting-details">
+                <span><tf-icon name="people" />{{ i.interviewer }}</span
+                ><span><tf-icon name="pin" />{{ i.location }}</span>
+              </div>
+            </div>
+            <div class="meeting-time">
+              <span
+                ><tf-icon name="clock" />{{ i.starts_at | date: 'HH:mm' }} —
+                {{ i.ends_at | date: 'HH:mm' }}</span
+              ><small>{{ duration(i) }} min</small>
+            </div>
+            @if (!i.cancelled && s.canWrite()) {
+              <div class="actions meeting-actions">
+                @if (i.outcome === 'Pending') {
+                  <button class="secondary" (click)="s.startEditInterview(i)">Modifier</button
+                  ><button class="text-button" (click)="s.cancelInterview(i)" [disabled]="s.busy()">
+                    Annuler
+                  </button>
+                }
+                @if (s.canFeedback(i)) {
+                  <button class="secondary" (click)="s.startFeedback(i)">Évaluer</button>
+                }
+              </div>
+            }
+          </article>
+        } @empty {
+          @if (!interviewsList.loading()) {
+            <div class="empty workspace-empty">
+              <span class="workspace-icon"><tf-icon name="calendar" /></span
+              ><strong>Aucun entretien dans cette recherche.</strong>
+              <p>
+                Retrouvez vos rencontres en ajustant les filtres ou préparez un nouveau créneau.
+              </p>
+              <div class="actions">
+                <button class="secondary" (click)="interviewsList.reset()">
+                  Réinitialiser les filtres
+                </button>
+                @if (s.canWrite()) {
+                  <button class="primary" (click)="openPlanner()">Planifier une rencontre</button>
+                }
+              </div>
+            </div>
+          }
+        }
+      </div>
+    }
+  </section>
+
+  @if (s.editingInterview; as i) {
+    <section class="panel workspace-editor compact-editor" id="interview-editor">
+      <div class="editor-introduction">
+        <span class="workspace-icon"><tf-icon name="calendar" /></span
+        ><span class="eyebrow">AJUSTER LA RENCONTRE</span>
+        <h2>Modifier l’entretien de {{ i.candidate }}</h2>
+        <p>Les participants retrouvent un créneau et un lieu à jour.</p>
+      </div>
+      <form (ngSubmit)="s.saveInterview()" #editForm="ngForm">
+        <div class="form-grid">
+          <label
+            >Interviewer<select
+              name="interviewer"
+              [(ngModel)]="s.editInterview.interviewerId"
+              required
+            >
+              @for (u of s.interviewers(); track u.id) {
+                <option [value]="u.id">{{ u.label }}</option>
+              }
+            </select></label
+          ><label
+            >Lieu<input
+              name="location"
+              [(ngModel)]="s.editInterview.location"
+              required
+              maxlength="300" /></label
+          ><label
+            >Début<input
+              name="start"
+              type="datetime-local"
+              [(ngModel)]="s.editInterview.startsAt"
+              required /></label
+          ><label
+            >Fin<input
+              name="end"
+              type="datetime-local"
+              [(ngModel)]="s.editInterview.endsAt"
+              required
+          /></label>
+        </div>
+        <div class="actions editor-actions">
+          <button type="button" class="secondary" (click)="s.editingInterview = null">Fermer</button
+          ><button class="primary" [disabled]="editForm.invalid || s.busy()">
+            Enregistrer l’entretien
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+  @if (s.feedbackInterview; as i) {
+    <section class="panel workspace-editor compact-editor" id="feedback-editor">
+      <div class="editor-introduction">
+        <span class="workspace-icon"><tf-icon name="file" /></span
+        ><span class="eyebrow">DE L’ÉCHANGE À LA DÉCISION</span>
+        <h2>Évaluation de {{ i.candidate }}</h2>
+        <p>Consignez les éléments utiles à une décision partagée par votre équipe.</p>
+      </div>
+      <form (ngSubmit)="s.saveFeedback()" #feedbackForm="ngForm">
+        <label
+          >Résultat<select name="outcome" [(ngModel)]="s.feedback.outcome">
+            <option value="Positive">Positif</option>
+            <option value="Neutral">Neutre</option>
+            <option value="Negative">Négatif</option>
+          </select></label
+        ><label
+          >Feedback interne<textarea
+            name="feedback"
+            [(ngModel)]="s.feedback.feedback"
+            maxlength="4000"
+            rows="5"
+            placeholder="Points forts, points à approfondir et recommandation…"
+          ></textarea>
+        </label>
+        <div class="actions editor-actions">
+          <button type="button" class="secondary" (click)="s.feedbackInterview = null">
+            Fermer</button
+          ><button class="primary" [disabled]="s.busy()">Enregistrer l’évaluation</button>
+        </div>
+      </form>
+    </section>
+  }
+</div>

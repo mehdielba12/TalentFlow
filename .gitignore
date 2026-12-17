@@ -1,0 +1,50 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+.env
+.env.*
+!.env.example
+!.env.production.example
+*.user
+test-results/
+backups/
+playwright-report/
+.env.production
+deploy/monitoring/alertmanager.production.yml
+deploy/secrets/
+
+# Local tools, personal documents and generated working files.
+.claude/
+.codex/
+.vscode/
+.idea/
+/output/
+/tmp/
+/artifacts/
+**/__pycache__/
+*.py[cod]
+*.log
+*.tmp
+~$*
+.DS_Store
+Thumbs.db
+
+# Private credentials, keys and database exports.
+*.pem
+*.key
+*.pfx
+*.p12
+*.dump
+*.bak
+*.sqlite
+*.sqlite3
+credentials.json
+service-account*.json
+appsettings.Local.json
+appsettings.*.local.json
+
+# Ancien historique Git conservé localement, et fichiers générés par Claude.
+/.git-ancien/
+/Claude outputs/

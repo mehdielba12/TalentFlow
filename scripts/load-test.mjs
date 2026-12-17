@@ -1,0 +1,12 @@
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const base=process.env.TALENTFLOW_URL||'http://localhost:4200';
+const password=process.env.DEMO_PASSWORD||readFileSync(new URL('../.env',import.meta.url),'utf8').split(/\r?\n/).find(v=>v.startsWith('DEMO_PASSWORD=')).slice(14);
+const login=await fetch(base+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json','X-TalentFlow':'web'},body:JSON.stringify({email:'viewer@atlas.test',password})});assert.equal(login.status,200);
+const cookie=login.headers.getSetCookie().at(-1).split(';')[0],samples=[];let errors=0;
+const paths=['/dashboard','/lists/jobs?pageSize=10','/lists/applications?pageSize=10','/lists/interviews?pageSize=10','/reports'];
+const start=performance.now();
+await Promise.all(Array.from({length:20},async(_,worker)=>{for(let i=0;i<15;i++){const before=performance.now();const r=await fetch(base+'/api'+paths[(i+worker)%paths.length],{headers:{Cookie:cookie}});await r.arrayBuffer();samples.push(performance.now()-before);if(r.status!==200)errors++;}}));
+samples.sort((a,b)=>a-b);const elapsed=(performance.now()-start)/1000;
+const result={requests:samples.length,concurrency:20,errors,durationSeconds:+elapsed.toFixed(2),requestsPerSecond:+(samples.length/elapsed).toFixed(2),p50ms:+samples[Math.floor(samples.length*.5)].toFixed(1),p95ms:+samples[Math.floor(samples.length*.95)].toFixed(1),maxms:+samples.at(-1).toFixed(1)};
+mkdirSync('test-results',{recursive:true});writeFileSync('test-results/load.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result));assert.equal(errors,0,'No request should fail under moderate read load');assert.ok(result.p95ms<3000,'Local p95 budget is 3 seconds');

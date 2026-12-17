@@ -1,0 +1,104 @@
+<aside class="sidebar">
+  <a class="brand" (click)="$event.preventDefault(); s.go('dashboard')" href="/dashboard"
+    ><tf-logo /></a
+  >
+  <div class="workspace">
+    <span class="workspace-monogram" aria-hidden="true">{{
+      (s.session()?.companyName || s.dashboard()?.company || 'T').slice(0, 1)
+    }}</span>
+    <div class="workspace-copy">
+      <span class="eyebrow">ESPACE ENTREPRISE</span
+      ><strong>{{ s.session()?.companyName || s.dashboard()?.company }}</strong
+      ><span>{{ s.label(s.session()!.role) }}</span>
+    </div>
+  </div>
+  <span class="nav-group-label">RECRUTEMENT</span>
+  <nav aria-label="Navigation principale">
+    <button
+      [class.active]="s.page() === 'dashboard'"
+      [attr.aria-current]="s.page() === 'dashboard' ? 'page' : null"
+      (click)="s.go('dashboard')"
+    >
+      <tf-icon name="dashboard" /><span>Vue d’ensemble</span>
+    </button>
+    <button
+      [class.active]="s.page() === 'jobs'"
+      [attr.aria-current]="s.page() === 'jobs' ? 'page' : null"
+      (click)="s.go('jobs')"
+    >
+      <tf-icon name="briefcase" /><span>Offres d’emploi</span>
+    </button>
+    <button
+      [class.active]="s.page() === 'applications'"
+      [attr.aria-current]="s.page() === 'applications' ? 'page' : null"
+      (click)="s.go('applications')"
+    >
+      <tf-icon name="people" /><span>Candidatures</span>
+    </button>
+    <button
+      [class.active]="s.page() === 'interviews'"
+      [attr.aria-current]="s.page() === 'interviews' ? 'page' : null"
+      (click)="s.go('interviews')"
+    >
+      <tf-icon name="calendar" /><span>Entretiens</span>
+    </button>
+    @if (s.isManager()) {
+      <button
+        [class.active]="s.page() === 'users'"
+        [attr.aria-current]="s.page() === 'users' ? 'page' : null"
+        (click)="s.go('users')"
+      >
+        <tf-icon name="shield" /><span>Équipe & notifications</span>
+      </button>
+    }
+  </nav>
+  <span class="nav-group-label">ESPACE DE TRAVAIL</span>
+  <nav aria-label="Outils">
+    @if (s.isManager()) {
+      <button
+        (click)="s.go('operations')"
+        [class.active]="s.page() === 'operations'"
+        [attr.aria-current]="s.page() === 'operations' ? 'page' : null"
+      >
+        <tf-icon name="activity" /><span>Services</span>
+      </button>
+    }
+    <button
+      (click)="s.go('integrations')"
+      [class.active]="s.page() === 'integrations'"
+      [attr.aria-current]="s.page() === 'integrations' ? 'page' : null"
+    >
+      <tf-icon name="calendar" /><span>Calendriers</span></button
+    ><button
+      (click)="s.go('reports')"
+      [class.active]="s.page() === 'reports'"
+      [attr.aria-current]="s.page() === 'reports' ? 'page' : null"
+    >
+      <tf-icon name="chart" /><span>Rapports</span></button
+    ><button
+      (click)="s.go('notifications')"
+      [class.active]="s.page() === 'notifications'"
+      [attr.aria-current]="s.page() === 'notifications' ? 'page' : null"
+    >
+      <tf-icon name="bell" /><span>Notifications</span></button
+    ><button
+      (click)="s.go('settings')"
+      [class.active]="s.page() === 'settings'"
+      [attr.aria-current]="s.page() === 'settings' ? 'page' : null"
+    >
+      <tf-icon name="settings" /><span>Paramètres</span>
+    </button>
+  </nav>
+  <div class="sidebar-bottom">
+    <button (click)="s.go('careers')" aria-label="Voir l’espace candidat">
+      Voir l’espace candidat
+    </button>
+    <div class="profile">
+      <tf-avatar [name]="s.session()!.name" />
+      <div>
+        <strong>{{ s.session()!.name }}</strong
+        ><button (click)="s.logout()" [disabled]="s.busy()">Se déconnecter</button>
+      </div>
+    </div>
+  </div>
+</aside>

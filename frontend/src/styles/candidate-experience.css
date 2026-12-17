@@ -1,0 +1,564 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.candidate-workspace {
+  display: grid;
+  gap: 24px;
+}
+.candidate-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.candidate-header h1 {
+  margin: 7px 0 8px;
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+.candidate-header p,
+.candidate-section-title p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.candidate-header > button {
+  flex-shrink: 0;
+}
+.candidate-profile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 28px;
+  border-radius: 16px;
+  background: var(--forest-dark);
+  color: var(--paper);
+  overflow: hidden;
+}
+.candidate-profile:after {
+  content: '';
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  right: 20%;
+  top: -130px;
+  border: 1px solid color-mix(in srgb, var(--accent-200) 15%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.candidate-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 62px;
+  width: 62px;
+  height: 62px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 5px solid color-mix(in srgb, var(--white) 10%, transparent);
+  background-clip: padding-box;
+  border-radius: 18px;
+  font-size: 22px;
+  font-weight: 600;
+}
+.candidate-profile-copy {
+  flex: 1;
+  min-width: 0;
+}
+.candidate-overline {
+  display: block;
+  color: var(--on-brand-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
+}
+.candidate-profile-copy h2 {
+  margin: 8px 0;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.65px;
+}
+.candidate-profile-copy p {
+  margin: 0;
+  max-width: 490px;
+  color: var(--on-brand-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.candidate-profile-note {
+  display: flex;
+  gap: 12px;
+  max-width: 240px;
+  padding-left: 24px;
+  border-left: 1px solid color-mix(in srgb, var(--white) 15%, transparent);
+  color: var(--on-brand-muted);
+  font-size: 12px;
+}
+.candidate-profile-note tf-icon {
+  color: var(--accent);
+}
+.candidate-profile-note strong {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--on-brand);
+  font-weight: 500;
+}
+.candidate-section-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.candidate-section-nav a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.candidate-section-nav a:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.candidate-section-nav a span {
+  min-width: 23px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--canvas);
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+}
+.candidate-section-nav small {
+  margin-left: auto;
+  max-width: 200px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+}
+.candidate-section.panel {
+  min-width: 0;
+  margin: 0;
+  padding: 24px;
+  border-radius: 12px;
+  scroll-margin-top: 24px;
+}
+.candidate-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.candidate-section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.candidate-section-icon {
+  width: 40px;
+  height: 40px;
+}
+.candidate-section-title h2 {
+  margin: 0 0 5px;
+  font-size: 18px;
+  letter-spacing: -0.4px;
+}
+.candidate-section-title p {
+  font-size: 12px;
+}
+.candidate-section tf-list-toolbar {
+  display: block;
+}
+.candidate-table {
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-x: auto;
+}
+.candidate-table table {
+  width: 100%;
+  min-width: 700px;
+}
+.candidate-table th {
+  background: var(--canvas);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  padding: 14px 16px;
+}
+.candidate-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 18px 16px;
+  vertical-align: top;
+  font-size: 13px;
+}
+.candidate-table td:first-child {
+  min-width: 230px;
+}
+.candidate-table td:last-child {
+  width: 280px;
+  min-width: 240px;
+}
+.candidate-job {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.candidate-company-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  color: var(--muted);
+}
+.candidate-job strong {
+  display: block;
+  max-width: 280px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.candidate-job small,
+.candidate-table-date {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.candidate-table-date {
+  white-space: nowrap;
+}
+.candidate-application-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.candidate-application-actions .link {
+  padding: 0;
+  font-size: 12px;
+  white-space: normal;
+  text-align: left;
+}
+.candidate-application-actions .text-button {
+  font-size: 12px;
+  padding: 4px 0;
+}
+.candidate-inline-confirm {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+}
+.candidate-inline-confirm p {
+  color: var(--danger);
+  font-size: 12px;
+  margin: 0 0 10px;
+}
+.candidate-section-foot {
+  padding-top: 17px;
+}
+.candidate-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 24px;
+  align-items: start;
+}
+.candidate-timezone {
+  margin: 10px 0 17px;
+}
+.candidate-meeting-list {
+  display: grid;
+  gap: 12px;
+}
+.candidate-meeting.interview-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.candidate-meeting-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 55px;
+  padding: 8px 4px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.candidate-meeting-date > span {
+  color: var(--primary);
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 600;
+}
+.candidate-meeting-date strong {
+  font-size: 25px;
+  line-height: 1.4;
+}
+.candidate-meeting-date small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.candidate-meeting-body {
+  min-width: 0;
+}
+.candidate-meeting-body h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.candidate-meeting-body > p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0 0 12px;
+}
+.candidate-meeting-detail {
+  display: flex;
+  gap: 8px;
+  margin: 7px 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.candidate-meeting-detail tf-icon {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+}
+.candidate-meeting-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--primary);
+}
+.candidate-meeting-status:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.candidate-meeting.is-cancelled {
+  border-style: dashed;
+}
+.candidate-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 18px;
+  text-align: center;
+}
+.candidate-empty-icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 14px;
+}
+.candidate-empty > strong {
+  font-size: 14px;
+}
+.candidate-empty p {
+  max-width: 350px;
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.candidate-empty button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  font-size: 12px;
+}
+@media (max-width: 1100px) {
+  .candidate-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .candidate-profile-note {
+    display: none;
+  }
+}
+@media (max-width: 768px) {
+  .candidate-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .candidate-header h1 {
+    font-size: 27px;
+  }
+  .candidate-profile {
+    padding: 23px;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .candidate-profile-copy h2 {
+    font-size: 21px;
+  }
+  .candidate-overline {
+    font-size: 9px;
+    line-height: 1.8;
+  }
+  .candidate-avatar {
+    width: 50px;
+    height: 50px;
+    flex-basis: 50px;
+    font-size: 18px;
+    border-radius: 14px;
+  }
+  .candidate-section-nav {
+    flex-wrap: wrap;
+  }
+  .candidate-section-nav a {
+    flex: 1;
+    justify-content: center;
+    padding: 10px 8px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .candidate-section-nav a tf-icon {
+    width: 16px;
+    height: 16px;
+    flex-basis: 16px;
+  }
+  .candidate-section-nav small {
+    flex-basis: 100%;
+    max-width: none;
+    text-align: left;
+    margin-top: 4px;
+    font-size: 11px;
+  }
+  .candidate-section.panel {
+    padding: 20px;
+  }
+  .candidate-section-heading {
+    align-items: flex-start;
+  }
+  .candidate-section-heading > button {
+    font-size: 11px;
+    padding: 0;
+  }
+  .candidate-section-title p {
+    line-height: 1.7;
+  }
+  .candidate-section-title h2 {
+    font-size: 16px;
+  }
+}
+@media (max-width: 520px) {
+  .candidate-workspace {
+    gap: 20px;
+  }
+  .candidate-header > button {
+    width: 100%;
+    justify-content: center;
+  }
+  .candidate-profile {
+    padding: 20px;
+    gap: 14px;
+  }
+  .candidate-profile-copy p {
+    font-size: 12px;
+  }
+  .candidate-section.panel {
+    padding: 16px;
+  }
+  .candidate-section-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .candidate-section-heading {
+    gap: 10px;
+  }
+  .candidate-section-title {
+    gap: 10px;
+  }
+  .candidate-table {
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .candidate-table table,
+  .candidate-table tbody {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  .candidate-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .candidate-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 15px 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .candidate-table tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    width: auto;
+  }
+  .candidate-table tbody td:first-child,
+  .candidate-table tbody td:last-child {
+    grid-column: 1/-1;
+    width: auto;
+    min-width: 0;
+  }
+  .candidate-table tbody td:nth-child(3) {
+    text-align: right;
+  }
+  .candidate-table-date {
+    font-size: 11px;
+  }
+  .candidate-application-actions {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+  }
+  .candidate-empty {
+    padding: 24px 8px;
+  }
+  .candidate-section-foot {
+    padding-top: 8px;
+  }
+  .candidate-meeting.interview-row {
+    padding: 14px;
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+  .candidate-meeting-date {
+    flex-basis: 45px;
+  }
+  .candidate-meeting-body h3 {
+    font-size: 13px;
+  }
+}

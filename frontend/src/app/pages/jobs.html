@@ -1,0 +1,205 @@
+<div class="recruiter-workspace jobs-workspace">
+  <tf-page-header
+    title="Offres d’emploi"
+    eyebrow="VOTRE PROCHAINE BELLE RENCONTRE COMMENCE ICI"
+    description="Des opportunités bien pensées. Des talents qui se projettent."
+  >
+    @if (s.canWrite()) {
+      <button
+        class="primary workspace-primary"
+        aria-label="+ Créer une offre"
+        (click)="createOffer()"
+      >
+        <tf-icon name="plus" /> Créer une offre
+      </button>
+    }
+  </tf-page-header>
+
+  @if (s.showJobForm && s.canWrite()) {
+    <section class="panel workspace-editor" id="job-editor">
+      <div class="editor-introduction">
+        <span class="workspace-icon"><tf-icon name="briefcase" /></span>
+        <span class="eyebrow">UNE OPPORTUNITÉ À CONSTRUIRE</span>
+        <h2>{{ s.editingJob ? 'Modifier l’offre' : 'Nouvelle offre' }}</h2>
+        <p>
+          Donnez aux candidats les repères qui comptent : leur mission, leur environnement et ce que
+          vous recherchez.
+        </p>
+        <div class="editor-note">
+          <tf-icon name="shield" /><span
+            >L’enregistrement et la publication sont deux étapes distinctes.</span
+          >
+        </div>
+      </div>
+      <form (ngSubmit)="s.createJob()" #jobForm="ngForm">
+        <div class="form-grid">
+          <label
+            >Intitulé du poste<input
+              name="title"
+              [(ngModel)]="s.newJob.title"
+              required
+              maxlength="150"
+              placeholder="Ex. Ingénieur logiciel"
+          /></label>
+          <label
+            >Localisation<input
+              name="location"
+              [(ngModel)]="s.newJob.location"
+              required
+              maxlength="150"
+              placeholder="Casablanca · Hybride"
+          /></label>
+        </div>
+        <label
+          >Description<textarea
+            name="description"
+            [(ngModel)]="s.newJob.description"
+            required
+            maxlength="10000"
+            rows="7"
+            placeholder="Présentez la mission, les responsabilités et le profil recherché…"
+          ></textarea>
+        </label>
+        <div class="field-assistance">
+          <span>Une description concrète aide les candidats à se projeter.</span
+          ><span>{{ s.newJob.description.length }} / 10 000</span>
+        </div>
+        <div class="actions editor-actions">
+          <button type="button" class="secondary" (click)="s.showJobForm = false">Annuler</button
+          ><button class="primary" [disabled]="jobForm.invalid || s.busy()">
+            Enregistrer l’offre
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="workspace-collection" aria-labelledby="offers-title">
+    <div class="collection-heading">
+      <div class="collection-title">
+        <span class="workspace-icon"><tf-icon name="briefcase" /></span>
+        <div>
+          <h2 id="offers-title">Votre portefeuille d’offres</h2>
+          <p>Préparez, publiez et suivez vos recrutements.</p>
+        </div>
+      </div>
+      @if (total() !== null) {
+        <span class="result-count"
+          >{{ total() }} offre{{ total() === 1 ? '' : 's' }}
+          <small>dans cette recherche</small></span
+        >
+      }
+    </div>
+    <tf-list-toolbar
+      #offersList
+      kind="jobs"
+      [model]="items()"
+      [refreshKey]="s.jobsRevision()"
+      (rows)="items.set($event)"
+      (totalChange)="total.set($event)"
+    />
+    <div class="collection-viewbar">
+      <p class="view-context">
+        <tf-icon name="file" /><span
+          >Chaque offre dispose de son propre suivi de candidatures.</span
+        >
+      </p>
+      <div class="view-switch" aria-label="Vue des offres">
+        <button [attr.aria-pressed]="view() === 'grid'" (click)="view.set('grid')">
+          <tf-icon name="dashboard" /> Grille</button
+        ><button [attr.aria-pressed]="view() === 'list'" (click)="view.set('list')">
+          <tf-icon name="file" /> Liste
+        </button>
+      </div>
+    </div>
+    <div class="jobs-grid portfolio-grid" [class.portfolio-list]="view() === 'list'">
+      @for (job of items(); track job.id) {
+        <article class="job-card portfolio-card depth-card" tfTilt [attr.data-state]="job.state">
+          <div class="portfolio-card-top">
+            <span class="offer-mark"><tf-icon name="briefcase" /></span
+            ><tf-badge [stage]="job.state" />
+          </div>
+          <div class="portfolio-card-content">
+            <h3>{{ job.title }}</h3>
+            <p class="job-location"><tf-icon name="pin" />{{ job.location }}</p>
+            <p class="description">{{ job.description }}</p>
+          </div>
+          @if (s.canWrite()) {
+            @if (editingTitle === job.id) {
+              <form class="inline-editor" (ngSubmit)="saveTitle(job)">
+                <label
+                  >Nouvel intitulé<input name="title" [(ngModel)]="title" required maxlength="150"
+                /></label>
+                @if (!title.trim()) {
+                  <span role="alert">L’intitulé est obligatoire.</span>
+                }
+                <div class="actions">
+                  <button class="secondary" [disabled]="!title.trim() || s.busy()">
+                    Enregistrer l’intitulé</button
+                  ><button type="button" class="text-button" (click)="editingTitle = ''">
+                    Annuler
+                  </button>
+                </div>
+              </form>
+            } @else {
+              <button
+                class="text-button rename-offer"
+                (click)="editingTitle = job.id; title = job.title"
+              >
+                Renommer l’intitulé
+              </button>
+            }
+          }
+          <a class="offer-candidates" [routerLink]="'/applications'" [queryParams]="{ job: job.id }"
+            ><span
+              ><tf-icon name="people" /><strong>{{ job.applications }}</strong> candidature{{
+                job.applications === 1 ? '' : 's'
+              }}</span
+            ><tf-icon name="arrow"
+          /></a>
+          @if (s.canWrite()) {
+            <div class="job-bottom portfolio-actions">
+              <button class="text-button" (click)="s.editJob(job)">Modifier</button>
+              <div class="actions">
+                @if (job.state !== 'Published') {
+                  <button
+                    class="secondary"
+                    (click)="s.changeJob(job, 'Published')"
+                    [disabled]="s.busy()"
+                  >
+                    <tf-icon name="external" /> Publier
+                  </button>
+                }
+                @if (job.state === 'Published') {
+                  <button
+                    class="secondary"
+                    (click)="s.changeJob(job, 'Closed')"
+                    [disabled]="s.busy()"
+                  >
+                    Fermer
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </article>
+      } @empty {
+        @if (!offersList.loading()) {
+          <div class="empty workspace-empty">
+            <span class="workspace-icon"><tf-icon name="briefcase" /></span
+            ><strong>Aucune offre à afficher.</strong>
+            <p>Modifiez vos filtres ou préparez votre prochaine opportunité.</p>
+            <div class="actions">
+              <button class="secondary" (click)="offersList.reset()">
+                Afficher toutes les offres
+              </button>
+              @if (s.canWrite()) {
+                <button class="primary" (click)="createOffer()">Créer votre première offre</button>
+              }
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </section>
+</div>

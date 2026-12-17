@@ -1,0 +1,192 @@
+<div class="recruiter-workspace applications-workspace">
+  <tf-page-header
+    title="Candidatures"
+    eyebrow="LES TALENTS FONT LA DIFFÉRENCE"
+    description="Du premier contact à la décision, gardez chaque parcours en perspective."
+  >
+    <span class="workspace-count"
+      ><tf-icon name="people" /><strong>{{ s.applicationTotal() }}</strong
+      ><span>dossiers dans cette recherche</span></span
+    >
+  </tf-page-header>
+  @defer (on immediate) {
+    <tf-journey-attention />
+  }
+  <section class="workspace-collection" aria-labelledby="candidates-title">
+    <div class="collection-heading">
+      <div class="collection-title">
+        <span class="workspace-icon"><tf-icon name="people" /></span>
+        <div>
+          <h2 id="candidates-title">Votre vivier de talents</h2>
+          <p>Retrouvez un profil, ouvrez son dossier, préparez sa prochaine étape.</p>
+        </div>
+      </div>
+      <span class="privacy-note"><tf-icon name="shield" /> Espace de recrutement privé</span>
+    </div>
+    <tf-list-toolbar
+      #applicationsList
+      kind="applications"
+      [model]="items()"
+      [refreshKey]="s.applicationsRevision()"
+      (rows)="items.set($event)"
+    />
+    <div class="collection-viewbar">
+      <div class="view-switch" aria-label="Vue des candidatures">
+        <button [attr.aria-pressed]="view() === 'table'" (click)="view.set('table')">
+          <tf-icon name="file" />Tableau</button
+        ><button [attr.aria-pressed]="view() === 'kanban'" (click)="view.set('kanban')">
+          <tf-icon name="dashboard" />Kanban
+        </button>
+      </div>
+      <p class="view-context">
+        <tf-icon [name]="view() === 'kanban' ? 'activity' : 'file'" /><span>{{
+          view() === 'kanban'
+            ? 'Déplacez un dossier vers sa prochaine étape autorisée.'
+            : 'Toutes les informations utiles, un dossier à la fois.'
+        }}</span>
+      </p>
+    </div>
+    @if (view() === 'kanban') {
+      <div class="board-guidance">
+        <span><tf-icon name="people" /> Dix dossiers chargés par étape.</span
+        ><span>Au clavier, utilisez « Changer d’étape » dans une carte.</span>
+      </div>
+      <div
+        class="kanban-board talent-board"
+        cdkDropListGroup
+        aria-label="Candidatures par étape"
+        [attr.aria-busy]="moving() || boardLoading()"
+      >
+        @for (stage of stages; track stage) {
+          <section
+            class="kanban-column talent-column"
+            cdkDropList
+            [cdkDropListData]="stage"
+            (cdkDropListDropped)="drop($event)"
+            [cdkDropListDisabled]="!s.canWrite() || moving()"
+            [attr.aria-label]="s.label(stage)"
+            [attr.data-stage]="stage"
+          >
+            <div class="kanban-title">
+              <span class="stage-identity"
+                ><i class="stage-dot"></i><tf-badge [stage]="stage" /></span
+              ><span class="column-count">{{ total(stage) }}</span>
+            </div>
+            @for (a of column(stage); track a.id) {
+              <article
+                class="kanban-card talent-card"
+                cdkDrag
+                [cdkDragData]="a"
+                [cdkDragDisabled]="!s.canWrite() || moving()"
+                [attr.aria-label]="a.name + ', ' + s.label(stage)"
+              >
+                <div class="person-cell">
+                  <tf-avatar [name]="a.name" />
+                  <div>
+                    <strong>{{ a.name }}</strong
+                    ><small class="block muted" [title]="a.email">{{ a.email }}</small>
+                  </div>
+                </div>
+                <p class="candidate-position"><tf-icon name="briefcase" />{{ a.job_title }}</p>
+                <div class="candidate-card-meta">
+                  <span><tf-icon name="calendar" />{{ a.created_at | date: 'dd MMM' }}</span>
+                  @if (a.cv_id) {
+                    <span><tf-icon name="file" />CV joint</span>
+                  }
+                </div>
+                <div class="candidate-card-footer">
+                  <button class="link" (click)="s.openApplication(a)">Ouvrir →</button>
+                  @if (s.canWrite() && s.transitions[a.status]?.length) {
+                    <details class="candidate-stage-menu">
+                      <summary>Changer d’étape</summary>
+                      <div>
+                        @for (next of s.transitions[a.status]; track next) {
+                          <button class="text-button" (click)="choose(a, next)">
+                            {{ s.label(next) }}
+                          </button>
+                        }
+                      </div>
+                    </details>
+                  }
+                </div>
+              </article>
+            } @empty {
+              <div class="column-empty">
+                <tf-icon name="people" /><span>{{
+                  boardLoading() ? 'Chargement…' : 'Aucun dossier'
+                }}</span>
+              </div>
+            }
+            @if (column(stage).length < total(stage)) {
+              <button
+                class="secondary column-load"
+                [disabled]="boardLoading()"
+                (click)="loadBoard(stage)"
+              >
+                Charger plus — {{ s.label(stage) }}
+              </button>
+            }
+          </section>
+        }
+      </div>
+    } @else {
+      <div class="talent-table table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Candidat</th>
+              <th>Poste</th>
+              <th>Étape</th>
+              <th>Reçue le</th>
+              <th>Documents</th>
+              <th><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of items(); track a.id) {
+              <tr>
+                <td>
+                  <div class="person-cell">
+                    <tf-avatar [name]="a.name" />
+                    <div>
+                      <strong>{{ a.name }}</strong
+                      ><small class="block muted" [title]="a.email">{{ a.email }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="table-position">{{ a.job_title }}</span>
+                </td>
+                <td><tf-badge [stage]="a.status" /></td>
+                <td class="date-cell">{{ a.created_at | date: 'dd MMM yyyy' }}</td>
+                <td>
+                  <span class="document-indicator" [class.has-document]="a.cv_id"
+                    ><tf-icon name="file" />{{ a.cv_id ? 'CV joint' : 'Sans CV' }}</span
+                  >
+                </td>
+                <td>
+                  <button class="link table-open" (click)="s.openApplication(a)">Ouvrir →</button>
+                </td>
+              </tr>
+            } @empty {
+              @if (!applicationsList.loading()) {
+                <tr>
+                  <td colspan="6">
+                    <div class="empty workspace-empty">
+                      <span class="workspace-icon"><tf-icon name="people" /></span
+                      ><strong>Aucune candidature ne correspond à cette recherche.</strong>
+                      <p>Essayez un autre nom, une autre étape ou réinitialisez les filtres.</p>
+                      <button class="secondary" (click)="applicationsList.reset()">
+                        Réinitialiser les filtres
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.application-passport {
+  display: grid;
+  gap: 18px;
+  padding-block: 20px;
+  overflow-wrap: anywhere;
+}
+.shared-passport-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+h3 {
+  font: 28px var(--font-display);
+  margin: 6px 0;
+}
+p {
+  margin: 0;
+  line-height: 1.7;
+  font-size: 13px;
+  color: var(--muted);
+}
+.shared-passport-stamp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 14px 18px;
+  background: var(--sage);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--primary);
+}
+.shared-passport-stamp span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.shared-passport-empty {
+  border: 1px dashed var(--control-line);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+.application-passport > button {
+  justify-self: start;
+}

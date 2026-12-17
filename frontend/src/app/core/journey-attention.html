@@ -1,0 +1,100 @@
+<section class="journey-attention" aria-label="Parcours à accompagner">
+  <div class="attention-heading">
+    <div>
+      <span class="eyebrow">CHAQUE PARCOURS MÉRITE UNE SUITE</span>
+      <h3>
+        Parcours à accompagner <span>{{ data()?.total || 0 }}</span>
+      </h3>
+      <p>Échéances dépassées et étapes terminées par le candidat, pour toute votre entreprise.</p>
+    </div>
+    <button class="text-button" (click)="load(page())" [disabled]="loading()">
+      Actualiser les suivis
+    </button>
+  </div>
+  @if (error()) {
+    <p class="notice error" role="alert">{{ error() }}</p>
+  }
+  <div class="attention-heading">
+    <label
+      >Périmètre<select [(ngModel)]="mine" (ngModelChange)="load(1)">
+        <option [ngValue]="false">Toute l’équipe</option>
+        <option [ngValue]="true">Mes engagements</option>
+      </select></label
+    >
+    <label
+      >Actions<select [(ngModel)]="urgent" (ngModelChange)="load(1)">
+        <option [ngValue]="true">Actions urgentes</option>
+        <option [ngValue]="false">Tous les engagements ouverts</option>
+      </select></label
+    >
+  </div>
+  @if (!mine) {
+    <details>
+      <summary>Filtrer par un recruteur</summary>
+      <div class="attention-heading">
+        <label>Rechercher un recruteur<input [(ngModel)]="recruiterQuery" maxlength="100" /></label>
+        <button class="secondary" (click)="findRecruiters()">Rechercher le responsable</button>
+        <label
+          >Responsable du suivi<select [(ngModel)]="responsible" (ngModelChange)="load(1)">
+            <option value="">Toute l’équipe</option>
+            @for (recruiter of recruiters(); track recruiter.id) {
+              <option [value]="recruiter.id">{{ recruiter.label }}</option>
+            }
+          </select></label
+        >
+      </div>
+    </details>
+  }
+  @if (loading()) {
+    <p role="status">Actualisation des suivis…</p>
+  }
+  @if (data(); as result) {
+    <ul>
+      @for (item of result.items; track item.applicationId) {
+        <li>
+          <span class="attention-icon"
+            ><tf-icon [name]="item.kind === 'CandidateReady' ? 'check' : 'clock'"
+          /></span>
+          <div>
+            <strong>{{ item.name }}</strong
+            ><small>{{ item.jobTitle }} · {{ item.nextStep }}</small
+            ><small>Suivi : {{ item.responsibleName || 'Équipe de recrutement' }}</small
+            ><span class="attention-kind">{{
+              item.kind === 'CandidateReady'
+                ? 'Le candidat a terminé · À vous de prendre le relais'
+                : (item.kind === 'Upcoming' ? 'À venir · ' : 'Échéance dépassée · ') +
+                  (item.dueAt | date: 'dd/MM/yyyy HH:mm')
+            }}</span>
+          </div>
+          <button
+            class="secondary"
+            [attr.aria-label]="'Accompagner ' + item.name"
+            (click)="open(item)"
+          >
+            Accompagner
+          </button>
+        </li>
+      } @empty {
+        @if (!loading()) {
+          <li class="attention-empty">
+            <tf-icon name="check" />Aucun parcours ne demande de relance pour le moment.
+          </li>
+        }
+      }
+    </ul>
+    @if (result.total > result.pageSize) {
+      <nav class="attention-pages" aria-label="Pagination des suivis">
+        <button class="secondary" (click)="load(page() - 1)" [disabled]="loading() || page() === 1">
+          Précédent</button
+        ><span>Page {{ page() }}</span
+        ><button
+          class="secondary"
+          (click)="load(page() + 1)"
+          [disabled]="loading() || page() * result.pageSize >= result.total"
+        >
+          Suivant
+        </button>
+      </nav>
+    }
+  }
+</section>

@@ -1,0 +1,76 @@
+.automation {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 20px;
+}
+:host(.configuration) .automation {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+.automation form > fieldset {
+  border: 0;
+  padding: 0;
+  margin: 16px 0;
+  min-width: 0;
+}
+.automation label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.automation .check-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.automation .check-label input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.automation input[type='number'],
+.automation textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.automation p,
+.automation small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.automation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.automation-days {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-block: 16px;
+}
+.automation ol {
+  padding-left: 20px;
+}
+.automation li {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.automation li span,
+.automation li small {
+  display: block;
+}
+.automation nav {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+@media (max-width: 520px) {
+  .automation-grid {
+    grid-template-columns: 1fr;
+  }
+}

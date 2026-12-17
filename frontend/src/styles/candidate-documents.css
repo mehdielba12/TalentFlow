@@ -1,0 +1,236 @@
+.candidate-section-icon,
+.candidate-company-mark,
+.candidate-empty-icon,
+.candidate-upload-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--primary);
+}
+.candidate-document-select {
+  display: grid;
+  white-space: normal;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.candidate-document-select select {
+  margin-top: 5px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+.candidate-inline-confirm button,
+.candidate-delete-confirm button {
+  font-size: 12px;
+}
+.candidate-section-foot,
+.candidate-timezone,
+.candidate-privacy-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  color: var(--muted);
+  font-size: 12px;
+}
+.candidate-section-foot p,
+.candidate-privacy-note p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.candidate-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  margin: 0 0 18px;
+  border: 1px dashed var(--control-line);
+  border-radius: 10px;
+  background: var(--canvas);
+  cursor: pointer;
+}
+.candidate-upload-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--surface);
+}
+.candidate-upload-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+.candidate-upload-copy strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+.candidate-upload-copy small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.candidate-upload input[type='file'] {
+  width: 100%;
+  max-width: 100%;
+  margin: 3px 0 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.candidate-upload input::file-selector-button,
+.candidate-replace input::file-selector-button {
+  margin-right: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+.candidate-document-list {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+}
+.candidate-document.document-card {
+  display: block;
+  padding: 16px;
+  border-radius: 9px;
+}
+.candidate-document-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.candidate-pdf-icon {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 43px;
+  flex: 0 0 35px;
+  background: var(--canvas);
+  color: var(--primary);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.candidate-document-name {
+  min-width: 0;
+  flex: 1;
+}
+.candidate-document-name a {
+  display: block;
+  padding: 0;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.candidate-document-name a:hover {
+  text-decoration: underline;
+  color: var(--primary);
+}
+.candidate-document-name small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+.candidate-document-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.candidate-document-actions > button {
+  font-size: 12px;
+  margin-left: auto;
+  padding: 0;
+}
+.candidate-replace.text-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 500;
+}
+.candidate-replace input[type='file'] {
+  max-width: 220px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.candidate-replace input::file-selector-button {
+  padding: 5px 7px;
+  background: var(--canvas);
+}
+.candidate-delete-confirm {
+  margin-top: 16px;
+  display: block;
+  font-size: 12px;
+}
+.candidate-delete-confirm .actions {
+  margin-top: 12px;
+}
+.candidate-document-empty {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--muted);
+  padding: 12px 4px;
+}
+.candidate-document-empty p {
+  font-size: 12px;
+  margin: 0;
+  line-height: 1.7;
+}
+.candidate-upload-secondary {
+  margin: 18px 0 0;
+  background: var(--surface);
+}
+.candidate-privacy-note {
+  margin-top: 16px;
+}
+@media (max-width: 520px) {
+  .candidate-upload {
+    padding: 14px;
+    gap: 10px;
+  }
+  .candidate-upload-copy small {
+    font-size: 11px;
+  }
+  .candidate-document.document-card {
+    padding: 13px;
+  }
+  .candidate-replace input[type='file'] {
+    max-width: 185px;
+    font-size: 10px;
+  }
+  .candidate-document-actions {
+    gap: 10px;
+  }
+}

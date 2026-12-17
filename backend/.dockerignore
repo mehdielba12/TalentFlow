@@ -1,0 +1,12 @@
+bin
+obj
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+appsettings.Local.json
+appsettings.*.local.json
+**/bin
+**/obj
