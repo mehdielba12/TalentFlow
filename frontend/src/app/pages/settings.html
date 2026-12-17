@@ -1,0 +1,433 @@
+<div class="admin-page settings-page">
+  <tf-page-header
+    title="Paramètres"
+    eyebrow="ESPACE DE TRAVAIL / CONFIGURATION"
+    description="Un espace à votre image. Des préférences qui vous ressemblent."
+  />
+  <div class="settings-layout">
+    <aside class="settings-navigation">
+      <div class="settings-workspace">
+        <div class="admin-icon-tile"><tf-icon name="settings" /></div>
+        <strong>{{ s.session()?.companyName || s.session()?.name }}</strong
+        ><span>{{ s.label(s.session()?.role || '') }}</span>
+      </div>
+      <nav aria-label="Sections des paramètres">
+        @if (s.isStaff()) {
+          <button
+            type="button"
+            [class.selected]="section() === 'profile'"
+            [attr.aria-current]="section() === 'profile' ? 'location' : null"
+            (click)="jumpTo('profile')"
+          >
+            <tf-icon name="briefcase" /> Entreprise
+          </button>
+          <button
+            type="button"
+            [class.selected]="section() === 'journey'"
+            [attr.aria-current]="section() === 'journey' ? 'location' : null"
+            (click)="jumpTo('journey')"
+          >
+            <tf-icon name="clock" />Engagements et relances
+          </button>
+        }
+        <button
+          type="button"
+          [class.selected]="section() === 'appearance'"
+          [attr.aria-current]="section() === 'appearance' ? 'location' : null"
+          (click)="jumpTo('appearance')"
+        >
+          <tf-icon name="sun" /> Apparence
+        </button>
+        <button
+          type="button"
+          [class.selected]="section() === 'emails'"
+          [attr.aria-current]="section() === 'emails' ? 'location' : null"
+          (click)="jumpTo('emails')"
+        >
+          <tf-icon name="bell" /> Préférences des emails
+        </button>
+        @if (s.isManager()) {
+          <button
+            type="button"
+            [class.selected]="section() === 'retention'"
+            [attr.aria-current]="section() === 'retention' ? 'location' : null"
+            (click)="jumpTo('retention')"
+          >
+            <tf-icon name="shield" /> Conservation des données
+          </button>
+        }
+        <button
+          type="button"
+          [class.selected]="section() === 'account'"
+          [attr.aria-current]="section() === 'account' ? 'location' : null"
+          (click)="jumpTo('account')"
+        >
+          <tf-icon name="people" /> Mon compte
+        </button>
+      </nav>
+      <p class="settings-nav-note">
+        <tf-icon name="shield" /> Les paramètres d’entreprise sont réservés aux responsables.
+      </p>
+    </aside>
+    <div class="settings-content">
+      @if (loading()) {
+        <p class="loading" role="status">Chargement de vos paramètres…</p>
+      }
+      <fieldset class="settings-fieldset" [disabled]="loading()">
+        @if (company) {
+          <section id="settings-profile" class="panel settings-section">
+            <div class="admin-section-heading">
+              <div>
+                <span class="admin-kicker">IDENTITÉ</span>
+                <h2>Profil de l’entreprise</h2>
+                <p class="muted">Ces informations présentent votre entreprise aux candidats.</p>
+              </div>
+              <tf-icon name="briefcase" />
+            </div>
+            <div class="company-identity">
+              @if (company.has_logo) {
+                <img
+                  class="company-logo"
+                  [src]="'/api/public/' + company.slug + '/logo'"
+                  alt="Logo entreprise"
+                />
+              } @else {
+                <div class="company-logo-placeholder" aria-hidden="true">
+                  {{ company.name.charAt(0).toUpperCase() }}
+                </div>
+              }
+              <div>
+                <strong>{{ company.name }}</strong
+                ><span>/careers/{{ company.slug }}</span>
+                @if (s.isManager()) {
+                  <label class="logo-upload"
+                    >Logo PNG/JPEG (500 Ko maximum)<input
+                      type="file"
+                      accept="image/png,image/jpeg"
+                      (change)="logo($event)"
+                  /></label>
+                }
+              </div>
+            </div>
+            @if (!s.isManager()) {
+              <p class="admin-inline-note">
+                <tf-icon name="shield" /> Vous pouvez consulter ce profil. Sa modification est
+                réservée aux responsables.
+              </p>
+            }
+            <form (ngSubmit)="save()" #form="ngForm">
+              <div class="form-grid">
+                <label
+                  >Nom<input
+                    name="name"
+                    [(ngModel)]="company.name"
+                    required
+                    maxlength="150"
+                    [disabled]="!s.isManager()" /></label
+                ><label
+                  >Site web<input
+                    name="website"
+                    [(ngModel)]="company.website"
+                    type="url"
+                    maxlength="300"
+                    placeholder="https://entreprise.com"
+                    [disabled]="!s.isManager()"
+                /></label>
+              </div>
+              <label
+                >Présentation<textarea
+                  name="description"
+                  [(ngModel)]="company.description"
+                  maxlength="3000"
+                  rows="4"
+                  [disabled]="!s.isManager()"
+                ></textarea
+                ><small class="admin-field-hint"
+                  >Une présentation claire pour donner envie de vous rejoindre.</small
+                ></label
+              >
+              <div class="settings-form-divider">
+                <h3>Organisation & données</h3>
+                <p>Configurez les règles communes à votre équipe.</p>
+              </div>
+              <div class="form-grid">
+                <label
+                  >Fuseau horaire des emails d’entretien<input
+                    name="timezone"
+                    list="timezones"
+                    [(ngModel)]="company.timezone"
+                    required
+                    maxlength="64"
+                    autocomplete="off"
+                    [disabled]="!s.isManager()"
+                  /><small class="admin-field-hint"
+                    >Utilisé pour les horaires dans les emails d’entretien.</small
+                  ></label
+                ><label
+                  >Rétention des dossiers clôturés (jours)<input
+                    name="days"
+                    type="number"
+                    min="30"
+                    max="3650"
+                    [(ngModel)]="company.retention_days"
+                    required
+                    [disabled]="!s.isManager()"
+                  /><small class="admin-field-hint"
+                    >De 30 à 3 650 jours après la clôture du dossier.</small
+                  ></label
+                >
+              </div>
+              <datalist id="timezones">
+                @for (zone of timezones; track zone) {
+                  <option [value]="zone"></option>
+                }
+              </datalist>
+              @if (s.isManager()) {
+                <div class="settings-save-row">
+                  <span>Appliqué à votre entreprise.</span
+                  ><button class="primary" [disabled]="s.busy() || form.invalid">
+                    Enregistrer l’entreprise
+                  </button>
+                </div>
+              }
+            </form>
+          </section>
+        }
+        @if (s.isStaff()) {
+          <section class="panel settings-section">
+            <div class="admin-section-heading">
+              <div>
+                <h2>Mes entreprises</h2>
+                <p class="muted">Passez d’un espace de travail à l’autre.</p>
+              </div>
+            </div>
+            <div class="workspace-options">
+              @for (w of workspaces(); track w.id) {
+                <button
+                  class="workspace-option"
+                  [class.is-current]="w.id === s.session()?.companyId"
+                  (click)="switchCompany(w.id)"
+                  [disabled]="s.busy() || w.id === s.session()?.companyId"
+                >
+                  <span class="workspace-monogram">{{ w.name.charAt(0).toUpperCase() }}</span
+                  ><span
+                    ><strong>{{ w.name }}</strong
+                    ><small>{{ s.label(w.role) }}</small></span
+                  >
+                  @if (w.id === s.session()?.companyId) {
+                    <span class="workspace-current">Actuel</span>
+                  } @else {
+                    <tf-icon name="arrow" />
+                  }
+                </button>
+              }
+            </div>
+          </section>
+        }
+        @if (s.isStaff()) {
+          <section id="settings-journey" class="panel settings-section">
+            @defer (on immediate) {
+              <tf-journey-automation [configuration]="true" />
+            }
+          </section>
+        }
+        <section id="settings-appearance" class="panel settings-section">
+          <div class="admin-section-heading">
+            <div>
+              <span class="admin-kicker">PRÉFÉRENCES LOCALES</span>
+              <h2>Apparence</h2>
+              <p class="muted">Choisissez votre thème pour cet appareil.</p>
+            </div>
+            <label
+              >Thème<select
+                aria-label="Thème"
+                [ngModel]="theme.mode()"
+                (ngModelChange)="theme.set($event)"
+              >
+                <option value="system">Système</option>
+                <option value="light">Clair</option>
+                <option value="dark">Sombre</option>
+              </select></label
+            >
+          </div>
+          <div class="theme-options" role="group" aria-label="Aperçu des thèmes">
+            <button
+              type="button"
+              class="theme-option"
+              [class.is-selected]="theme.mode() === 'light'"
+              [attr.aria-pressed]="theme.mode() === 'light'"
+              (click)="theme.set('light')"
+            >
+              <span class="theme-preview preview-light" aria-hidden="true"
+                ><i></i><span><b></b><em></em><em></em></span></span
+              ><span><tf-icon name="sun" /> Clair</span>
+            </button>
+            <button
+              type="button"
+              class="theme-option"
+              [class.is-selected]="theme.mode() === 'dark'"
+              [attr.aria-pressed]="theme.mode() === 'dark'"
+              (click)="theme.set('dark')"
+            >
+              <span class="theme-preview preview-dark" aria-hidden="true"
+                ><i></i><span><b></b><em></em><em></em></span></span
+              ><span><tf-icon name="moon" /> Sombre</span>
+            </button>
+            <button
+              type="button"
+              class="theme-option"
+              [class.is-selected]="theme.mode() === 'system'"
+              [attr.aria-pressed]="theme.mode() === 'system'"
+              (click)="theme.set('system')"
+            >
+              <span class="theme-preview preview-system" aria-hidden="true"
+                ><i></i><span><b></b><em></em><em></em></span></span
+              ><span><tf-icon name="settings" /> Système</span>
+            </button>
+          </div>
+        </section>
+        <section id="settings-emails" class="panel settings-section">
+          <div class="admin-section-heading">
+            <div>
+              <span class="admin-kicker">COMMUNICATIONS</span>
+              <h2>Préférences des emails</h2>
+              <p class="muted">Choisissez les informations que vous souhaitez recevoir.</p>
+            </div>
+            <tf-icon name="mail" />
+          </div>
+          <form (ngSubmit)="savePreferences()">
+            <label class="preference-option"
+              ><span
+                ><strong>Relances du parcours dans l’application</strong
+                ><small>Rappels, retards et relais après une action.</small></span
+              ><input
+                type="checkbox"
+                name="journeyInApp"
+                aria-label="Relances du parcours dans l’application"
+                [(ngModel)]="preferences.journey_in_app"
+            /></label>
+            <label class="preference-option"
+              ><span
+                ><strong>Relances du parcours par email</strong
+                ><small
+                  >Envois dans les plages ouvrées de l’entreprise. Désactivés par défaut.</small
+                ></span
+              ><input
+                type="checkbox"
+                name="journeyEmail"
+                aria-label="Relances du parcours par email"
+                [(ngModel)]="preferences.journey_email"
+            /></label>
+            <label class="preference-option"
+              ><span
+                ><strong>Mises à jour des candidatures</strong
+                ><small>Suivez les changements liés aux dossiers.</small></span
+              ><input
+                type="checkbox"
+                name="updates"
+                [(ngModel)]="preferences.email_updates"
+                aria-label="Mises à jour des candidatures"
+            /></label>
+            <label class="preference-option"
+              ><span
+                ><strong>Invitations et changements d’entretien</strong
+                ><small>Recevez les informations de planification.</small></span
+              ><input
+                type="checkbox"
+                name="interviews"
+                [(ngModel)]="preferences.email_interviews"
+                aria-label="Invitations et changements d’entretien"
+            /></label>
+            <div class="settings-save-row">
+              <span>Les emails d’activation, de sécurité et de confirmation restent actifs.</span
+              ><button class="primary" [disabled]="s.busy()">Enregistrer mes préférences</button>
+            </div>
+          </form>
+        </section>
+        @if (s.isManager()) {
+          <section id="settings-retention" class="panel settings-section">
+            <div class="admin-section-heading">
+              <div>
+                <span class="admin-kicker">CONFIDENTIALITÉ</span>
+                <h2>Rétention des dossiers</h2>
+                <p class="muted">Maîtrisez la durée de conservation des candidatures clôturées.</p>
+              </div>
+              <tf-icon name="shield" />
+            </div>
+            <div class="retention-policy">
+              <tf-icon name="clock" />
+              <div>
+                <strong>Suppression automatique quotidienne</strong>
+                <p>
+                  Les dossiers clôturés expirés sont supprimés selon la durée configurée pour votre
+                  entreprise. Vérifiez la liste avant une purge manuelle.
+                </p>
+              </div>
+              @if (company) {
+                <span class="retention-days"
+                  ><strong>{{ company.retention_days }}</strong> jours</span
+                >
+              }
+            </div>
+            <button class="secondary" (click)="preview()" [disabled]="s.busy()">
+              Voir les dossiers expirés
+            </button>
+            @if (expired(); as list) {
+              <div class="retention-preview" aria-live="polite">
+                <strong>{{ list.length }} dossier(s) expiré(s).</strong>
+                @for (a of list; track a.id) {
+                  <div class="retention-record">
+                    <span>{{ a.name }}</span
+                    ><span>{{ s.label(a.status) }}</span
+                    ><time>{{ a.closed_at | date: 'dd/MM/yyyy' }}</time>
+                  </div>
+                }
+                @if (list.length) {
+                  <button class="secondary danger" (click)="purge()" [disabled]="s.busy()">
+                    Supprimer ces dossiers expirés
+                  </button>
+                }
+              </div>
+            }
+          </section>
+        }
+        <details id="settings-account" class="panel danger-zone disclosure-panel settings-section">
+          <summary>
+            <div>
+              <h2>Supprimer mon compte</h2>
+              <p class="muted">Une suppression définitive de votre compte et de vos données.</p>
+            </div>
+          </summary>
+          <p>
+            Vos candidatures, CV et notifications seront supprimés. Pour un membre d’équipe, les
+            références historiques restantes seront anonymisées. Un dernier responsable doit d’abord
+            transférer son rôle.
+          </p>
+          <form (ngSubmit)="removeAccount()" #removeForm="ngForm">
+            <div class="form-grid">
+              <label
+                >Mot de passe actuel<input
+                  name="password"
+                  type="password"
+                  [(ngModel)]="password"
+                  required
+                  autocomplete="current-password" /></label
+              ><label
+                >Saisissez SUPPRIMER pour confirmer<input
+                  name="confirmation"
+                  [(ngModel)]="confirmation"
+                  required
+              /></label>
+            </div>
+            <button
+              class="secondary danger"
+              [disabled]="s.busy() || removeForm.invalid || confirmation !== 'SUPPRIMER'"
+            >
+              Supprimer définitivement mon compte
+            </button>
+          </form>
+        </details>
+      </fieldset>
+    </div>
+  </div>
+</div>

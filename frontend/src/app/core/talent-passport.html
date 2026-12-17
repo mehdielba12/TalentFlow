@@ -1,0 +1,206 @@
+<section class="talent-passport" aria-labelledby="passport-title">
+  <header class="passport-heading">
+    <div>
+      <span class="eyebrow">VOS COMPÉTENCES PRENNENT FORME</span>
+      <h2 id="passport-title">Mon Talent Passport</h2>
+      <p>Racontez ce que vous savez faire, avec des projets et des exemples concrets.</p>
+    </div>
+    <span class="passport-private"><tf-icon name="shield" />Privé · partage au choix</span>
+  </header>
+  @if (error()) {
+    <p class="notice error" role="alert">{{ error() }}</p>
+    <button class="text-button" (click)="reloadStored()" [disabled]="saving() || loading()">
+      {{
+        editing()
+          ? 'Abandonner ce brouillon et recharger le Passport enregistré'
+          : 'Recharger mon Passport'
+      }}
+    </button>
+  }
+  @if (success()) {
+    <p class="notice success" role="status">{{ success() }}</p>
+  }
+  @if (loading()) {
+    <p role="status">Chargement de votre Passport…</p>
+  } @else if (profile(); as p) {
+    @if (!editing()) {
+      @if (p.version) {
+        <div class="passport-meta">
+          <span>Version privée {{ p.version }} · {{ p.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</span
+          ><button class="secondary" (click)="edit()">Modifier mon Passport</button>
+        </div>
+        <tf-passport-content [content]="p.content" />
+      } @else {
+        <div class="passport-empty">
+          <span class="passport-empty-mark"><tf-icon name="briefcase" /></span>
+          <h3>Un projet en dit plus qu’une liste de mots.</h3>
+          <p>
+            Présentez votre contribution, vos compétences et les preuves que vous souhaitez montrer.
+            Vous choisirez les éléments à partager pour chaque candidature.
+          </p>
+          <button class="primary" (click)="edit()">Créer mon Talent Passport</button>
+        </div>
+      }
+    } @else {
+      <form (ngSubmit)="save()" #passportForm="ngForm" class="passport-editor">
+        <fieldset [disabled]="saving()">
+          <label
+            >Votre présentation<textarea
+              name="passportIntroduction"
+              [(ngModel)]="draft.introduction"
+              rows="3"
+              maxlength="1000"
+              placeholder="Ce que vous aimez construire, votre parcours, ce que vous cherchez…"
+            ></textarea>
+          </label>
+          <label
+            >Vos compétences (une par ligne, 20 maximum)<textarea
+              name="passportSkills"
+              [(ngModel)]="skillsText"
+              rows="4"
+              maxlength="1219"
+              placeholder="Angular&#10;Analyse de données&#10;Gestion de projet"
+            ></textarea>
+          </label>
+          <div class="passport-projects-heading">
+            <div>
+              <h3>Vos projets et réalisations</h3>
+              <p>Projet personnel, travail en équipe, expérience associative ou professionnelle.</p>
+            </div>
+            <button
+              class="secondary"
+              type="button"
+              (click)="addProject()"
+              [disabled]="draft.projects.length >= 12"
+            >
+              Ajouter un projet
+            </button>
+          </div>
+          @for (project of draft.projects; track project.id; let i = $index) {
+            <article class="passport-project-editor">
+              <div class="passport-projects-heading">
+                <h4>Projet {{ i + 1 }}</h4>
+                <button
+                  type="button"
+                  class="text-button danger"
+                  (click)="draft.projects.splice(i, 1)"
+                >
+                  Retirer le projet {{ i + 1 }}
+                </button>
+              </div>
+              <label
+                >Titre du projet {{ i + 1
+                }}<input
+                  [name]="'projectTitle-' + project.id"
+                  [(ngModel)]="project.title"
+                  required
+                  maxlength="120"
+              /></label>
+              <label
+                >Contexte du projet {{ i + 1
+                }}<textarea
+                  [name]="'projectContext-' + project.id"
+                  [(ngModel)]="project.context"
+                  required
+                  rows="2"
+                  maxlength="1000"
+                  placeholder="Quel problème ou quel besoin ? Pour qui ?"
+                ></textarea>
+              </label>
+              <label
+                >Ma contribution au projet {{ i + 1
+                }}<textarea
+                  [name]="'projectContribution-' + project.id"
+                  [(ngModel)]="project.contribution"
+                  required
+                  rows="3"
+                  maxlength="1500"
+                  placeholder="Ce que vous avez réalisé personnellement, vos choix et les difficultés résolues."
+                ></textarea>
+              </label>
+              <label
+                >Résultat du projet {{ i + 1
+                }}<textarea
+                  [name]="'projectResult-' + project.id"
+                  [(ngModel)]="project.result"
+                  rows="2"
+                  maxlength="1000"
+                  placeholder="Un résultat concret ou un apprentissage, sans inventer de chiffre."
+                ></textarea>
+              </label>
+              <fieldset class="passport-project-skills">
+                <legend>Compétences illustrées par ce projet</legend>
+                @for (skill of skills(); track $index) {
+                  <label class="check-label"
+                    ><input
+                      type="checkbox"
+                      [checked]="project.skills.includes(skill)"
+                      (change)="toggleSkill(project, skill, $any($event.target).checked)"
+                    />{{ skill }}</label
+                  >
+                } @empty {
+                  <p class="muted">Ajoutez d’abord vos compétences ci-dessus.</p>
+                }
+              </fieldset>
+              <div class="passport-projects-heading">
+                <strong>Preuves et liens</strong
+                ><button
+                  class="text-button"
+                  type="button"
+                  (click)="project.links.push({ label: '', url: '' })"
+                  [disabled]="project.links.length >= 3"
+                >
+                  Ajouter un lien au projet {{ i + 1 }}
+                </button>
+              </div>
+              @for (link of project.links; track $index; let l = $index) {
+                <div class="passport-link-editor">
+                  <label
+                    >Libellé du lien {{ l + 1 }}, projet {{ i + 1
+                    }}<input
+                      [name]="'linkLabel-' + project.id + '-' + l"
+                      [(ngModel)]="link.label"
+                      maxlength="80"
+                      required /></label
+                  ><label
+                    >URL du lien {{ l + 1 }}, projet {{ i + 1
+                    }}<input
+                      type="url"
+                      [name]="'linkUrl-' + project.id + '-' + l"
+                      [(ngModel)]="link.url"
+                      maxlength="1500"
+                      required
+                      placeholder="https://…" /></label
+                  ><button
+                    type="button"
+                    class="text-button"
+                    (click)="project.links.splice(l, 1)"
+                    [attr.aria-label]="'Retirer le lien ' + (l + 1) + ', projet ' + (i + 1)"
+                  >
+                    Retirer ce lien
+                  </button>
+                </div>
+              }
+            </article>
+          }
+        </fieldset>
+        <p class="passport-help">
+          Enregistrer garde ces éléments privés. Vous choisirez ce que chaque entreprise recevra.
+          Retirer un projet ici ne modifie pas les versions déjà partagées.
+        </p>
+        <div class="actions">
+          <button class="primary" [disabled]="saving() || passportForm.invalid">
+            Enregistrer mon Passport privé</button
+          ><button
+            type="button"
+            class="text-button"
+            (click)="editing.set(false)"
+            [disabled]="saving()"
+          >
+            Annuler
+          </button>
+        </div>
+      </form>
+    }
+  }
+</section>

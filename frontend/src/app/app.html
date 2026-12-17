@@ -1,0 +1,340 @@
+<a
+  class="skip-link"
+  [href]="contentHref()"
+  (click)="focusMain($event)"
+  [attr.inert]="s.selected() || s.applyJob() || s.candidateSelection() || quick.open() ? '' : null"
+  >Aller au contenu principal</a
+>
+<aside class="toast-stack" aria-label="Messages de l’application">
+  @if (s.error()) {
+    <div class="notice error" role="alert">
+      {{ s.error() }}
+      @if (s.ui.recovery(); as recover) {
+        <button class="text-button" (click)="recover()">{{ s.ui.recoveryLabel() }}</button>
+      }
+      <button class="text-button" aria-label="Fermer le message d’erreur" (click)="s.error.set('')">
+        ×
+      </button>
+    </div>
+  }
+  @if (s.success()) {
+    <div class="notice success" role="status">
+      {{ s.success() }}
+      @if (s.ui.undo(); as undo) {
+        <button class="text-button" (click)="s.action(undo, 'Modification annulée.')">
+          Annuler la modification
+        </button>
+      }
+      <button class="text-button" aria-label="Fermer le message" (click)="s.success.set('')">
+        ×
+      </button>
+    </div>
+  }
+</aside>
+<div
+  class="shell"
+  [attr.data-page]="s.page()"
+  [class.public]="
+    !s.isStaff() ||
+    [
+      'careers',
+      'login',
+      'register',
+      'forgot-password',
+      'verify-email',
+      'reset-password',
+      'accept-invitation',
+    ].includes(s.page())
+  "
+  [attr.inert]="s.selected() || s.applyJob() || s.candidateSelection() || quick.open() ? '' : null"
+>
+  @if (
+    s.isStaff() &&
+    ![
+      'careers',
+      'login',
+      'register',
+      'forgot-password',
+      'verify-email',
+      'reset-password',
+      'accept-invitation',
+    ].includes(s.page())
+  ) {
+    @defer (on immediate) { <tf-sidebar /> }
+    @placeholder { <aside class="sidebar" aria-label="Chargement de la navigation" aria-busy="true"></aside> }
+  } @else {
+    <header class="public-header">
+      <a class="brand" (click)="$event.preventDefault(); s.go('careers')" href="/careers"
+        ><tf-logo
+      /></a>
+      <div class="actions">
+        <button class="public-quick-nav" (click)="quick.show()" aria-label="Navigation rapide">
+          <tf-icon name="search" /><span>Explorer</span><kbd>Ctrl K</kbd>
+        </button>
+        @if (!s.session()) {
+          <button class="text-button" (click)="s.go('register')">Créer un compte candidat</button>
+        }
+        <button
+          class="secondary"
+          (click)="s.go(s.isCandidate() ? 'candidate' : s.session() ? 'dashboard' : 'login')"
+        >
+          {{
+            s.isCandidate()
+              ? 'Mon espace candidat'
+              : s.session()
+                ? 'Mon espace recruteur'
+                : 'Se connecter'
+          }}
+          ↗
+        </button>
+        @if (s.session()) {
+          <button class="text-button" (click)="s.go('notifications')">Notifications</button>
+          <button class="text-button" (click)="s.go('settings')">Paramètres</button>
+          <button class="text-button" (click)="s.logout()" [disabled]="s.busy()">
+            Se déconnecter
+          </button>
+        }
+      </div>
+    </header>
+  }
+  <main id="main-content" tabindex="-1">
+    @if (s.isStaff() && titles[s.page()]) {
+      <tf-topbar [titles]="titles" />
+    }
+    @if (s.busy()) {
+      <div class="loading" role="status">
+        <span class="tf-loader" aria-hidden="true"></span> Traitement en cours…
+      </div>
+    }
+    @if (s.initialized()) {
+      <router-outlet />
+    } @else {
+      <tf-skeleton [layout]="s.page()" />
+    }
+    <footer>TalentFlow <span>·</span> Le recrutement, avec attention.</footer>
+  </main>
+</div>
+@defer (when quick.open()) {
+  <tf-quick-navigation />
+}
+@if (s.applyJob(); as job) {
+  <tf-modal>
+    <section
+      class="modal application-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="apply-title"
+    >
+      <button class="close" aria-label="Fermer" (click)="s.applyJob.set(null)">×</button
+      ><span class="eyebrow">{{ job.company }}</span>
+      <h2 id="apply-title">{{ job.title }}</h2>
+      <p class="muted">Présentez-vous à l’équipe.</p>
+      <div class="application-steps" aria-label="Préparer votre candidature">
+        <span><b>01</b> Votre CV</span><span><b>02</b> Votre message</span
+        ><span><b>03</b> Envoi</span>
+      </div>
+      <form (ngSubmit)="s.apply()" #applyForm="ngForm">
+        <p>
+          Vous postulez en tant que <strong>{{ s.session()?.name }}</strong
+          >.
+        </p>
+        <label
+          >Rechercher un CV<input (input)="s.documentsStore.search.next($any($event.target).value)"
+        /></label>
+        <label
+          >Votre CV<select name="cvId" [(ngModel)]="s.applicationCvId" required>
+            <option value="">Choisir un CV</option>
+            @for (d of s.cvDocuments(); track d.id) {
+              <option [value]="d.id">{{ d.filename }}</option>
+            }
+          </select></label
+        >
+        <label
+          >Ajouter un CV PDF (5 Mo maximum)<input
+            type="file"
+            accept="application/pdf,.pdf"
+            (change)="s.uploadCv($event)"
+            [disabled]="s.busy()"
+        /></label>
+        <label
+          >Votre message<textarea
+            name="message"
+            [(ngModel)]="s.application.message"
+            maxlength="4000"
+            rows="4"
+            placeholder="Votre expérience, vos motivations…"
+          ></textarea>
+        </label>
+        @if (s.error()) {
+          <p class="notice error" role="alert">{{ s.error() }}</p>
+        }
+        @defer (on immediate) {
+          <tf-passport-picker [disabled]="s.busy()" (selection)="s.applicationPassport = $event" (ready)="s.passportReady.set($event)" />
+        }
+        <button class="primary full" [disabled]="s.busy() || applyForm.invalid || !s.passportReady()">
+          Envoyer ma candidature →
+        </button>
+      </form>
+    </section>
+  </tf-modal>
+}
+@if (s.selected(); as a) {
+  <tf-modal>
+    <section
+      class="modal large dossier-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="candidate-title"
+    >
+      <button class="close" aria-label="Fermer" (click)="s.selected.set(null)">×</button>
+      <div class="dossier-heading">
+        <tf-avatar [name]="a.name" />
+        <div>
+          <span class="eyebrow">DOSSIER CANDIDAT</span>
+          <h2 id="candidate-title">{{ a.name }}</h2>
+          <p class="muted">{{ a.email }} · {{ a.job_title }}</p>
+        </div>
+        <span class="badge" [attr.data-status]="a.status">{{ s.label(a.status) }}</span>
+      </div>
+      <div class="modal-switcher" role="group" aria-label="Sections du dossier">
+        <button
+          [attr.aria-pressed]="s.selectedView() === 'dossier'"
+          (click)="s.selectedView.set('dossier')"
+        >
+          Dossier
+        </button>
+        <button
+          [attr.aria-pressed]="s.selectedView() === 'journal'"
+          (click)="s.selectedView.set('journal')"
+        >
+          Candidate Journey
+        </button>
+        <button [attr.aria-pressed]="s.selectedView() === 'passport'" (click)="s.selectedView.set('passport')">Talent Passport</button>
+        <button [attr.aria-pressed]="s.selectedView() === 'decision'" (click)="s.selectedView.set('decision')">
+          Decision Room
+        </button>
+        <button
+          [attr.aria-pressed]="s.selectedView() === 'history'"
+          (click)="s.selectedView.set('history')"
+        >
+          Historique interne
+        </button>
+      </div>
+      <div class="dossier-content" [hidden]="s.selectedView() !== 'dossier'">
+        <div class="dossier-profile">
+          <h3>Profil & documents</h3>
+          <p class="candidate-message">{{ a.message || 'Aucun message joint.' }}</p>
+          @if (a.cv_id) {
+            <a class="secondary download-link" [href]="'/api/documents/' + a.cv_id"
+              >↓ Télécharger {{ a.cv_filename || 'le CV' }}</a
+            >
+          }
+          @for (d of s.selectedDocuments(); track d.id) {
+            <p>
+              <a [href]="'/api/documents/' + d.id">↓ {{ d.filename }}</a>
+            </p>
+          }
+        </div>
+        <aside class="dossier-action">
+          <span class="eyebrow">SUIVI DU RECRUTEMENT</span>
+          <h3>Prochaine étape</h3>
+          @if (s.canWrite() && s.transitions[a.status]?.length) {
+            <form (ngSubmit)="s.changeStatus()">
+              <label
+                >Faire évoluer le dossier<select name="nextStatus" [(ngModel)]="s.nextStatus">
+                  @for (step of s.transitions[a.status]; track step) {
+                    <option [value]="step">{{ s.label(step) }}</option>
+                  }
+                </select></label
+              ><label
+                >Note interne<textarea
+                  name="note"
+                  [(ngModel)]="s.note"
+                  rows="2"
+                  maxlength="2000"
+                ></textarea></label
+              ><button class="primary" [disabled]="s.busy()">Confirmer l’étape</button>
+            </form>
+          }
+          @if (!s.canWrite() || !s.transitions[a.status]?.length) {
+            <p class="muted">
+              {{
+                s.canWrite()
+                  ? 'Ce dossier ne prévoit pas de nouvelle transition.'
+                  : 'Votre accès permet de consulter le dossier et son historique.'
+              }}
+            </p>
+          }
+        </aside>
+      </div>
+      @if (s.error()) {
+        <p class="notice error" role="alert">{{ s.error() }}</p>
+      }
+      <div [hidden]="s.selectedView() !== 'journal'">
+        @defer (when s.selectedView() === 'journal') {
+          <tf-candidate-journal [application]="a" [staff]="true" />
+        } @placeholder {
+          <p class="muted">Le journal s’ouvrira dans cet onglet.</p>
+        }
+      </div>
+      <div [hidden]="s.selectedView() !== 'passport'">
+        @defer (when s.selectedView() === 'passport') { <tf-application-passport [application]="a" [staff]="true" /> }
+      </div>
+      <div [hidden]="s.selectedView() !== 'decision'">
+        @defer (when s.selectedView() === 'decision') {
+          <tf-decision-room [application]="a" (changed)="s.applicationsStore.loadHistory(a.id)" />
+        } @placeholder {
+          <p class="muted">La salle s’ouvrira dans cet onglet.</p>
+        }
+      </div>
+      <div [hidden]="s.selectedView() !== 'history'">
+        <h3 class="history-title">Historique interne</h3>
+        <ol class="timeline">
+          @for (h of s.history(); track h.id) {
+            <li>
+              <strong>{{ s.label(h.new_status) }}</strong
+              ><small>{{ h.created_at | date: 'dd/MM/yyyy HH:mm' }} · {{ h.actor }}</small>
+              <p>{{ h.note }}</p>
+            </li>
+          }
+        </ol>
+      </div>
+    </section>
+  </tf-modal>
+}
+@if (s.candidateSelection(); as a) {
+  <tf-modal>
+    <section
+      class="modal large journal-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="my-candidate-title"
+    >
+      <button class="close" aria-label="Fermer" (click)="s.candidateSelection.set(null)">×</button
+      ><span class="eyebrow">MA CANDIDATURE</span>
+      <h2 id="my-candidate-title">{{ a.job_title }}</h2>
+      <p class="muted">{{ a.company }}</p>
+      <span class="badge" [attr.data-status]="a.status">{{ s.label(a.status) }}</span>
+      @for (d of s.selectedDocuments(); track d.id) {
+        <p>
+          <a [href]="'/api/documents/' + d.id">↓ {{ d.filename }}</a>
+        </p>
+      }
+      @defer (on immediate) {
+        <tf-application-passport [application]="a" />
+        <tf-candidate-journal [application]="a" [history]="s.candidateHistory()" />
+      } @placeholder {
+        <p class="muted" role="status">Chargement du suivi…</p>
+      }
+      <h3 class="history-title">Dates de votre parcours</h3>
+      <ol class="timeline">
+        @for (h of s.candidateHistory(); track h.id) {
+          <li>
+            <strong>{{ s.label(h.new_status) }}</strong
+            ><small>{{ h.created_at | date: 'dd/MM/yyyy HH:mm' }}</small>
+          </li>
+        }
+      </ol>
+    </section>
+  </tf-modal>
+}

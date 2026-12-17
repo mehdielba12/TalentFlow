@@ -1,0 +1,224 @@
+<div class="careers-content" [attr.inert]="preview() ? '' : null">
+  <section class="hero career-hero">
+    <div class="career-hero-copy">
+      <span class="eyebrow"><span class="hero-status-dot"></span> TALENTFLOW / CARRIÈRES</span>
+      <h1>Votre talent.<br /><em>Une autre dimension.</em></h1>
+      <p>
+        Des équipes ambitieuses. Des projets qui comptent. <br />Trouvez l’opportunité qui vous
+        ressemble.
+      </p>
+      <div class="hero-actions">
+        <a class="primary" href="#opportunities" (click)="scrollTo('opportunities', $event)"
+          >Explorer les opportunités <span aria-hidden="true">↗</span></a
+        ><a
+          class="hero-secondary"
+          href="#career-process"
+          (click)="scrollTo('career-process', $event)"
+          >Comment ça marche <span aria-hidden="true">↓</span></a
+        >
+      </div>
+      <div class="hero-proof">
+        <span
+          ><strong>{{ total() }}</strong> offres ouvertes</span
+        ><span
+          ><strong>{{ s.companies().length }}</strong> entreprises</span
+        ><span>Votre parcours, au même endroit.</span>
+      </div>
+    </div>
+    <div class="career-visual">
+      <tf-scene [variant]="s.companyProfile() ? 'company' : 'careers'" />
+      <div class="opportunity-preview-heading">
+        <span class="hero-status-dot"></span> VOTRE PROCHAINE OPPORTUNITÉ
+      </div>
+      @for (job of jobs().slice(0, 1); track job.id) {
+        <button
+          class="opportunity-preview"
+          (click)="openOffer(job)"
+          [disabled]="s.busy()"
+          [attr.aria-label]="'Découvrir le poste ' + job.title"
+        >
+          <span class="opportunity-monogram">{{ job.company.slice(0, 1) }}</span
+          ><span class="opportunity-preview-copy"
+            ><small>{{ job.company }}</small
+            ><strong>{{ job.title }}</strong
+            ><span>{{ job.location }}</span></span
+          ><span class="opportunity-arrow" aria-hidden="true">↗</span>
+        </button>
+      } @empty {
+        <div class="career-manifesto">
+          <span>01 — DÉCOUVRIR</span><strong>Le début d’une<br />belle rencontre.</strong
+          ><span>Explorez les équipes qui recrutent.</span>
+        </div>
+      }
+      <div class="career-visual-footer">
+        <tf-icon name="shield" /> Votre candidature, dans votre espace privé.
+      </div>
+    </div>
+  </section>
+  <div id="opportunities" class="opportunities-anchor"></div>
+  @if (s.initialized() && !s.companies().length && !s.error()) {
+    <tf-empty-state
+      icon="briefcase"
+      title="Aucune entreprise disponible pour le moment."
+      description="Les opportunités seront affichées ici dès leur publication. Revenez bientôt."
+    />
+  } @else {
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">OPPORTUNITÉS</span>
+        <h2>
+          Nos offres ouvertes <span class="count">{{ total() }}</span>
+        </h2>
+      </div>
+      <label class="company-select"
+        >Entreprise<select [(ngModel)]="s.companySlug" (ngModelChange)="s.changeCompany()">
+          @for (c of s.companies(); track c.slug) {
+            <option [value]="c.slug">{{ c.name }}</option>
+          }
+        </select></label
+      >
+    </div>
+    @if (s.companyProfile(); as c) {
+      <section class="company-intro">
+        @if (c.has_logo) {
+          <img
+            class="company-logo"
+            [src]="'/api/public/' + s.companySlug + '/logo'"
+            [alt]="c.name"
+          />
+        }
+        <div class="grow">
+          <span class="eyebrow">À LA RENCONTRE DE VOTRE FUTURE ÉQUIPE</span>
+          <h2>{{ c.name }}</h2>
+          <p class="preserve">{{ c.description }}</p>
+        </div>
+        @if (c.website) {
+          <a [href]="c.website" target="_blank" rel="noopener noreferrer">Site de l’entreprise ↗</a>
+        }
+      </section>
+    }
+    <div class="careers-tools">
+      <label class="location-filter"
+        >Lieu<select
+          aria-label="Lieu"
+          [ngModel]="location()"
+          (ngModelChange)="location.set($event)"
+        >
+          <option value="">Tous les lieux</option>
+          @for (place of locations(); track place) {
+            <option [value]="place">{{ place }}</option>
+          }
+        </select></label
+      >
+      <tf-list-toolbar
+        caption="les offres"
+        kind="jobs"
+        [model]="jobs()"
+        [source]="'/public/' + s.companySlug + '/jobs/page'"
+        [location]="location()"
+        [refreshKey]="s.publicJobs()"
+        (rows)="jobs.set($event)"
+        (totalChange)="total.set($event)"
+      />
+    </div>
+    <div class="jobs-grid">
+      @for (job of jobs(); track job.id) {
+        <article class="job-card depth-card" tfTilt>
+          <div class="job-card-top">
+            <span class="job-monogram">{{ job.company.slice(0, 1) }}</span
+            ><span class="pill">{{ job.company }}</span
+            ><tf-icon name="external" />
+          </div>
+          <h3>{{ job.title }}</h3>
+          <p class="muted job-location"><tf-icon name="pin" />{{ job.location }}</p>
+          <p class="description">{{ job.description }}</p>
+          <button class="offer-details-link" (click)="openOffer(job)">
+            Voir l’offre en détail <span aria-hidden="true">→</span>
+          </button>
+          <button class="primary" (click)="s.startApply(job)" [disabled]="s.busy()">
+            Postuler à cette offre ↗
+          </button>
+        </article>
+      } @empty {
+        <tf-empty-state
+          icon="briefcase"
+          title="Aucune offre ouverte pour le moment. Revenez bientôt."
+          description="Vous pouvez élargir votre recherche ou choisir un autre lieu."
+        />
+      }
+    </div>
+  }
+
+  <section id="career-process" class="career-process">
+    <div class="career-process-heading">
+      <span class="eyebrow">SIMPLE, À CHAQUE ÉTAPE</span>
+      <h2>Votre prochain poste.<br />Un parcours clair.</h2>
+      <p class="muted">De la première découverte à votre entretien, gardez le fil.</p>
+    </div>
+    <div class="career-step">
+      <span class="step-number">01</span><tf-icon name="search" />
+      <h3>Trouvez votre opportunité</h3>
+      <p>Explorez les offres et découvrez les entreprises qui recrutent.</p>
+    </div>
+    <div class="career-step">
+      <span class="step-number">02</span><tf-icon name="file" />
+      <h3>Faites le premier pas</h3>
+      <p>Créez votre compte, ajoutez votre CV et envoyez votre candidature.</p>
+    </div>
+    <div class="career-step">
+      <span class="step-number">03</span><tf-icon name="activity" />
+      <h3>Suivez chaque étape</h3>
+      <p>Retrouvez vos candidatures, vos échanges et vos entretiens dans votre espace.</p>
+    </div>
+  </section>
+</div>
+@if (preview(); as job) {
+  <div
+    class="offer-detail-backdrop"
+    (click)="$event.target === $event.currentTarget && closeOffer()"
+  >
+    <section
+      class="offer-detail"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="offer-detail-title"
+    >
+      <header>
+        <span class="eyebrow">DÉCOUVRIR VOTRE PROCHAIN POSTE</span
+        ><button
+          id="offer-close"
+          class="offer-close"
+          aria-label="Fermer l’offre"
+          (click)="closeOffer()"
+        >
+          ×
+        </button>
+      </header>
+      <div class="offer-detail-heading">
+        <span class="offer-company-mark">{{ job.company.slice(0, 1) }}</span>
+        <div>
+          <span>{{ job.company }}</span>
+          <h2 id="offer-detail-title">{{ job.title }}</h2>
+          <p><tf-icon name="pin" />{{ job.location }}</p>
+        </div>
+      </div>
+      <div class="offer-detail-body">
+        <div class="offer-description">
+          <h3>Le poste, en détail</h3>
+          <p class="offer-full-description">{{ job.description }}</p>
+        </div>
+        <aside>
+          <span class="eyebrow">VOTRE CANDIDATURE</span>
+          <h3>Faites le premier pas.</h3>
+          <p>
+            Votre CV et un message pour présenter votre parcours. Suivez ensuite chaque étape depuis
+            votre espace candidat.
+          </p>
+          <button class="primary" (click)="applyOffer(job)" [disabled]="s.busy()">
+            Postuler à cette offre ↗</button
+          ><small><tf-icon name="shield" />Documents dans votre espace privé</small>
+        </aside>
+      </div>
+    </section>
+  </div>
+}

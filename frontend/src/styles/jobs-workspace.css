@@ -1,0 +1,235 @@
+.job-location {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding: 24px;
+  margin: 0;
+  background: var(--neutral-50);
+}
+.portfolio-card.job-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  gap: 0;
+  margin: 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: none;
+  transition:
+    border-color var(--duration),
+    box-shadow var(--duration);
+}
+.portfolio-card.job-card:hover {
+  border-color: var(--neutral-300);
+  box-shadow: 0 6px 22px var(--shadow-color);
+}
+.portfolio-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.offer-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  background: var(--sage);
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, var(--line));
+  color: var(--primary);
+  border-radius: 12px;
+}
+.portfolio-card[data-state='Draft'] .offer-mark,
+.portfolio-card[data-state='Closed'] .offer-mark {
+  background: var(--canvas);
+  color: var(--muted);
+  border-color: var(--line);
+}
+.portfolio-card-content {
+  flex: 1;
+  min-width: 0;
+}
+.portfolio-card h3 {
+  margin: 0 0 11px;
+  font-family: inherit;
+  font-size: 21px;
+  line-height: 1.35;
+  letter-spacing: -0.5px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.job-location {
+  margin: 0 0 17px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.job-location tf-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.portfolio-card .description {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0 0 12px;
+  min-height: 63px;
+  max-height: 65px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.rename-offer {
+  align-self: flex-start;
+  margin: 0 0 16px;
+  padding: 5px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.offer-candidates {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--neutral-50);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 13px;
+}
+.offer-candidates:hover {
+  background: var(--sage);
+  border-color: var(--neutral-300);
+}
+.offer-candidates > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.offer-candidates tf-icon {
+  width: 17px;
+  height: 17px;
+  color: var(--primary);
+}
+.portfolio-actions.job-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 17px 0 0;
+  padding: 0;
+  border: 0;
+}
+.portfolio-actions button {
+  font-size: 13px;
+}
+.portfolio-actions .secondary {
+  min-height: 36px;
+  padding: 8px 13px;
+}
+.portfolio-actions .secondary tf-icon {
+  width: 14px;
+  height: 14px;
+}
+.portfolio-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.portfolio-list .portfolio-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  column-gap: 32px;
+}
+.portfolio-list .portfolio-card-top {
+  grid-column: 1 / -1;
+  margin-bottom: 14px;
+}
+.portfolio-list .portfolio-card-content {
+  grid-column: 1;
+  grid-row: 2 / 4;
+}
+.portfolio-list .offer-candidates {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  margin-top: 0;
+}
+.portfolio-list .portfolio-actions {
+  grid-column: 2;
+  grid-row: 3;
+  align-self: start;
+}
+.portfolio-list .rename-offer {
+  grid-column: 1;
+  grid-row: 4;
+  justify-self: start;
+  margin: 0;
+}
+.portfolio-list .inline-editor {
+  grid-column: 1 / -1;
+  grid-row: 4;
+}
+.inline-editor {
+  margin: 0 0 15px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--neutral-50);
+}
+.inline-editor .actions {
+  margin-top: 10px;
+}
+.inline-editor [role='alert'] {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--danger);
+}
+@media (min-width: 1440px) {
+  .portfolio-grid:not(.portfolio-list) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 768px) {
+  .portfolio-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+    gap: 14px;
+  }
+  .portfolio-card.job-card {
+    padding: 20px;
+  }
+  .portfolio-card h3 {
+    font-size: 20px;
+  }
+  .portfolio-list .portfolio-card {
+    display: flex;
+  }
+  .portfolio-list .rename-offer {
+    margin-bottom: 16px;
+  }
+  .portfolio-list .portfolio-actions {
+    align-self: stretch;
+  }
+}
+@media (max-width: 520px) {
+  .portfolio-grid {
+    padding: 14px;
+  }
+  .portfolio-card.job-card {
+    padding: 18px;
+  }
+}

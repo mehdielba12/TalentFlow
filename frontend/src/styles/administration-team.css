@@ -1,0 +1,134 @@
+.team-intro {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  background: var(--admin-soft);
+  margin-bottom: 20px;
+}
+.team-intro h2 {
+  font-size: 20px;
+  letter-spacing: -0.7px;
+}
+.team-intro p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 12px;
+}
+.admin-security-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+  font-size: 11px;
+}
+.admin-security-note .tf-icon {
+  color: var(--primary);
+}
+.admin-security-note strong {
+  font-weight: 550;
+  color: var(--ink);
+}
+.invite-panel summary h2 {
+  font-size: 15px;
+}
+.invitation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(220px, 1fr);
+  gap: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+}
+.invitation-layout form > label {
+  max-width: 280px;
+}
+.role-guide {
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+}
+.role-guide dl {
+  margin: 0;
+}
+.role-guide dl > div {
+  margin: 12px 0 0;
+}
+.role-guide dt {
+  font-size: 12px;
+  font-weight: 650;
+}
+.role-guide dd {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 3px 0 0;
+}
+.admin-secondary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 20px;
+}
+.team-directory select {
+  min-width: 134px;
+}
+.team-directory .admin-section-heading {
+  margin-bottom: 18px;
+}
+@media (min-width: 1440px) {
+  .admin-secondary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1100px) {
+  .admin-security-note {
+    display: none;
+  }
+}
+@media (max-width: 768px) {
+  .invitation-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .role-guide {
+    padding: 18px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .role-guide dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .role-guide dd {
+    font-size: 11px;
+  }
+}
+@media (max-width: 520px) {
+  .team-intro {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 20px;
+  }
+  .team-intro > .admin-icon-tile {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    border-radius: 10px;
+  }
+  .team-intro > div:nth-child(2) {
+    min-width: 0;
+    flex: 1;
+  }
+  .team-intro h2 {
+    font-size: 18px;
+  }
+  .role-guide dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

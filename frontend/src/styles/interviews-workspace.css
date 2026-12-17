@@ -1,0 +1,531 @@
+.form-timezone {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.planner-guide .eyebrow {
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 1px;
+}
+.interview-planner.panel {
+  padding: 0;
+  margin-bottom: 24px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  overflow: hidden;
+}
+.interview-planner > summary {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px 24px;
+  list-style: none;
+  cursor: pointer;
+}
+.interview-planner > summary::-webkit-details-marker {
+  display: none;
+}
+.interview-planner summary h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  letter-spacing: -0.2px;
+}
+.interview-planner summary p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.planner-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.planner-toggle tf-icon {
+  width: 17px;
+  height: 17px;
+  transition: transform var(--duration);
+}
+.interview-planner[open] .planner-toggle tf-icon {
+  transform: rotate(45deg);
+}
+.interview-planner[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+.planner-body {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+}
+.planner-guide {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 24px;
+  border-right: 1px solid var(--line);
+  background: var(--neutral-50);
+}
+.planner-guide ol {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.planner-guide li {
+  display: flex;
+  gap: 12px;
+}
+.planner-guide li > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 650;
+  background: var(--surface);
+}
+.planner-guide li strong {
+  display: block;
+  margin: 3px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.planner-guide li p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.planner-fields {
+  min-width: 0;
+  padding: 26px;
+}
+.planner-fields form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+.selector-search {
+  padding-bottom: 18px;
+  margin-bottom: 19px;
+  border-bottom: 1px solid var(--line);
+}
+.selector-search label {
+  font-size: 12px;
+}
+.selector-search input {
+  background: var(--neutral-50);
+  font-size: 13px;
+}
+.planner-empty {
+  display: flex;
+  gap: 13px;
+  padding: 18px;
+  background: var(--neutral-50);
+  border: 1px dashed var(--neutral-300);
+  border-radius: 10px;
+}
+.planner-empty p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.planner-empty tf-icon {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.form-timezone {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.form-timezone tf-icon {
+  width: 15px;
+  height: 15px;
+}
+.calendar-navigation {
+  gap: 7px;
+  margin: 0;
+}
+.calendar-navigation button {
+  min-height: 35px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.calendar-period {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 25px 24px;
+}
+.calendar-period .eyebrow {
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.calendar-period h3 {
+  margin: 7px 0;
+  font-size: 19px;
+  letter-spacing: -0.4px;
+}
+.calendar-period p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.calendar-legend {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+.calendar-legend > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.calendar-legend i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.calendar-legend .conflict-key {
+  background: var(--danger);
+}
+.calendar-surface.week-wrap {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  margin: 0;
+}
+.calendar-surface .week-grid {
+  grid-template-columns: 64px repeat(7, minmax(126px, 1fr));
+  min-width: 946px;
+}
+.calendar-surface .week-grid.calendar-day {
+  min-width: 280px;
+}
+.calendar-surface .week-label {
+  min-height: 77px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  background: var(--neutral-50);
+  font-size: 12px;
+  color: var(--muted);
+}
+.calendar-surface .week-label strong {
+  font-size: 20px;
+  font-weight: 550;
+  color: var(--ink);
+}
+.calendar-surface .week-label.calendar-today {
+  background: var(--sage);
+  color: var(--primary);
+}
+.calendar-surface .week-label.calendar-today strong {
+  color: var(--primary);
+}
+.calendar-surface .week-time {
+  padding: 9px 8px;
+  min-height: 77px;
+  font-size: 11px;
+}
+.calendar-surface .week-slot {
+  min-height: 77px;
+  padding: 5px;
+}
+.calendar-surface .today-slot {
+  background: color-mix(in srgb, var(--sage) 35%, var(--surface));
+}
+.calendar-surface .calendar-event {
+  padding: 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.calendar-surface .calendar-event strong {
+  font-size: 11px;
+  margin-bottom: 5px;
+}
+.calendar-surface .calendar-event span:last-child {
+  margin-top: 3px;
+  font-size: 11px;
+}
+.calendar-surface .calendar-event.conflict {
+  border-left-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  color: var(--ink);
+}
+.calendar-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 20px 24px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.meeting-list {
+  padding: 0 24px;
+}
+.meeting-card.interview-row {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 24px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.meeting-card:last-child {
+  border-bottom: 0;
+}
+.meeting-card .date-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  width: 73px;
+  min-width: 73px;
+  min-height: 91px;
+  padding: 10px 5px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--neutral-50);
+  color: var(--muted);
+}
+.meeting-card .date-tile strong {
+  font-family: inherit;
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 550;
+  color: var(--ink);
+}
+.meeting-card .date-tile span {
+  font-size: 11px;
+  text-transform: none;
+}
+.meeting-person {
+  min-width: 0;
+}
+.meeting-person-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 13px;
+}
+.meeting-card h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  overflow-wrap: anywhere;
+}
+.meeting-card .meeting-role {
+  margin: 7px 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.meeting-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 18px;
+  color: var(--muted);
+}
+.meeting-details > span {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.meeting-details tf-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.meeting-time {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.meeting-time > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 550;
+}
+.meeting-time tf-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+}
+.meeting-time small {
+  padding-left: 22px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.meeting-actions.actions {
+  max-width: 130px;
+  justify-content: flex-end;
+  gap: 5px;
+  margin: 0;
+}
+.meeting-actions button {
+  min-height: 34px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.meeting-cancelled .date-tile {
+  opacity: 0.7;
+}
+.compact-editor {
+  margin-top: 24px;
+}
+@media (max-width: 1100px) {
+  .planner-body {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .meeting-card.interview-row {
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .meeting-person {
+    flex: 1;
+    min-width: 220px;
+  }
+  .meeting-time {
+    margin-left: 89px;
+  }
+  .meeting-actions.actions {
+    margin-left: auto;
+    max-width: none;
+  }
+}
+@media (max-width: 768px) {
+  .planner-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .planner-guide {
+    display: none;
+  }
+  .planner-fields {
+    padding: 21px;
+  }
+  .interview-planner > summary {
+    padding: 18px;
+    gap: 11px;
+  }
+  .interview-planner summary p {
+    font-size: 12px;
+  }
+  .interview-planner summary h2 {
+    font-size: 15px;
+  }
+  .interview-planner > summary .workspace-icon {
+    width: 37px;
+    height: 37px;
+    border-radius: 10px;
+  }
+  .calendar-navigation {
+    width: 100%;
+    display: flex;
+  }
+  .calendar-navigation button {
+    flex: 1;
+    white-space: normal;
+    padding: 7px;
+  }
+  .calendar-period {
+    padding: 21px 18px;
+  }
+  .calendar-period h3 {
+    font-size: 17px;
+  }
+  .meeting-list {
+    padding: 0 18px;
+  }
+  .meeting-card.interview-row {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 14px;
+    padding: 22px 0;
+  }
+  .meeting-card .date-tile {
+    min-width: 0;
+    width: 58px;
+    min-height: 83px;
+    align-self: start;
+  }
+  .meeting-card .date-tile strong {
+    font-size: 25px;
+  }
+  .meeting-card .date-tile span {
+    font-size: 10px;
+  }
+  .meeting-person {
+    min-width: 0;
+  }
+  .meeting-card h3 {
+    font-size: 15px;
+  }
+  .meeting-time {
+    grid-column: 2;
+    margin: 0;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px 13px;
+  }
+  .meeting-time small {
+    padding-left: 0;
+  }
+  .meeting-actions.actions {
+    grid-column: 2;
+    margin: 0;
+    justify-content: flex-start;
+  }
+  .form-timezone {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 520px) {
+  .planner-fields {
+    padding: 18px;
+  }
+  .planner-toggle {
+    width: 26px;
+    height: 26px;
+  }
+  .interview-planner summary p {
+    max-width: 210px;
+  }
+}

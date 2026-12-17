@@ -1,0 +1,260 @@
+<div class="auth-layout auth-workspace auth-account-workspace">
+  <aside class="auth-brand auth-editorial">
+    <div class="auth-brand-signature">
+      <tf-logo [animated]="true" /><span class="auth-brand-category"
+        >LE LIEN ENTRE TALENTS &amp; ÉQUIPES</span
+      >
+    </div>
+    <div class="auth-editorial-copy">
+      <span class="auth-editorial-kicker">VOTRE PARCOURS, VOTRE ESPACE</span>
+      <h2>Faites le premier pas.<br /><em>La suite se construit ensemble.</em></h2>
+      <p>
+        Un espace pour vos opportunités, vos documents et les échanges avec les équipes qui
+        recrutent.
+      </p>
+    </div>
+    <tf-scene variant="auth" [compact]="true" />
+    <div class="auth-account-benefits">
+      <div>
+        <span><tf-icon name="briefcase" /></span>
+        <p>
+          <strong>Des opportunités à votre portée</strong>Découvrez les offres et postulez depuis
+          votre espace.
+        </p>
+      </div>
+      <div>
+        <span><tf-icon name="activity" /></span>
+        <p>
+          <strong>Un suivi qui garde le lien</strong>Consultez les étapes et les messages de
+          l’équipe.
+        </p>
+      </div>
+      <div>
+        <span><tf-icon name="shield" /></span>
+        <p>
+          <strong>Un dossier qui vous appartient</strong>Gérez vos CV et les documents joints à vos
+          candidatures.
+        </p>
+      </div>
+    </div>
+    <div class="auth-editorial-footer">
+      <span>CHAQUE PARCOURS COMMENCE PAR UNE RENCONTRE.</span><tf-icon name="leaf" />
+    </div>
+  </aside>
+  <div class="auth-form auth-form-workspace">
+    <section class="login-card auth-access-card" aria-labelledby="auth-account-title">
+      <div class="auth-access-icon">
+        <tf-icon
+          [name]="
+            s.page() === 'register' ? 'people' : s.page() === 'forgot-password' ? 'mail' : 'shield'
+          "
+        />
+      </div>
+      @switch (s.page()) {
+        @case ('register') {
+          <span class="eyebrow">VOTRE PROCHAINE OPPORTUNITÉ</span>
+          <h1 id="auth-account-title">Créons votre<br />espace candidat.</h1>
+          <p class="auth-introduction">
+            Quelques informations pour commencer. Un email vous permettra de confirmer votre compte
+            et choisir votre mot de passe.
+          </p>
+          <ol class="auth-progress" aria-label="Étapes de création de compte">
+            <li aria-current="step"><span>01</span>Identité</li>
+            <li><span>02</span>Email</li>
+            <li><span>03</span>Activation</li>
+          </ol>
+          <form (ngSubmit)="s.register()" #form="ngForm" class="auth-fields">
+            <label class="auth-field-label"
+              >Nom complet
+              <div class="auth-input-wrap">
+                <tf-icon name="people" /><input
+                  name="name"
+                  [(ngModel)]="s.registration.name"
+                  required
+                  maxlength="120"
+                  autocomplete="name"
+                  placeholder="Prénom et nom"
+                  aria-label="Nom complet"
+                /></div
+            ></label>
+            <label class="auth-field-label"
+              >Email
+              <div class="auth-input-wrap">
+                <tf-icon name="mail" /><input
+                  name="email"
+                  type="email"
+                  [(ngModel)]="s.registration.email"
+                  required
+                  email
+                  maxlength="200"
+                  autocomplete="email"
+                  placeholder="vous@exemple.com"
+                  aria-label="Email"
+                /></div
+            ></label>
+            <button class="primary full auth-submit" [disabled]="s.busy() || form.invalid">
+              Créer mon compte →
+            </button>
+          </form>
+          <div class="auth-access-note">
+            <tf-icon name="mail" />
+            <p>Après l’inscription, consultez votre boîte de réception pour activer votre accès.</p>
+          </div>
+        }
+        @case ('forgot-password') {
+          <span class="eyebrow">RETROUVEZ VOTRE ESPACE</span>
+          <h1 id="auth-account-title">Mot de passe<br />oublié ?</h1>
+          <p class="auth-introduction">
+            Cela arrive. Indiquez l’email de votre compte pour recevoir un lien de réinitialisation
+            valable une heure.
+          </p>
+          <div class="auth-recovery-info">
+            <tf-icon name="clock" />
+            <div>
+              <strong>Un lien, une nouvelle connexion.</strong>
+              <p>Vous choisirez votre nouveau mot de passe depuis l’email reçu.</p>
+            </div>
+          </div>
+          <form (ngSubmit)="s.forgotPassword()" #form="ngForm" class="auth-fields">
+            <label class="auth-field-label"
+              >Email
+              <div class="auth-input-wrap">
+                <tf-icon name="mail" /><input
+                  name="email"
+                  type="email"
+                  [(ngModel)]="s.email"
+                  required
+                  email
+                  autocomplete="email"
+                  placeholder="vous@exemple.com"
+                  aria-label="Email"
+                /></div
+            ></label>
+            <button class="primary full auth-submit" [disabled]="s.busy() || form.invalid">
+              Recevoir le lien →
+            </button>
+          </form>
+          <p class="auth-helper">Pensez également à consulter vos courriers indésirables.</p>
+        }
+        @default {
+          <span class="eyebrow">UN ACCÈS QUI VOUS APPARTIENT</span>
+          <h1 id="auth-account-title">
+            {{
+              s.page() === 'reset-password'
+                ? 'Nouveau mot de passe.'
+                : s.page() === 'accept-invitation'
+                  ? 'Bienvenue dans l’équipe.'
+                  : 'Bienvenue sur TalentFlow.'
+            }}
+          </h1>
+          <p class="auth-introduction">
+            {{
+              s.page() === 'accept-invitation'
+                ? 'Utilisez votre mot de passe actuel si vous avez déjà un compte. Sinon, choisissez au moins 12 caractères.'
+                : 'Choisissez un mot de passe de 12 caractères minimum pour accéder à votre espace.'
+            }}
+          </p>
+          @if (!s.activationToken) {
+            <div class="auth-token-missing" role="alert">
+              <span class="auth-access-icon"><tf-icon name="mail" /></span
+              ><strong>Votre lien est nécessaire.</strong>
+              <p>Ouvrez le lien reçu par email pour continuer.</p>
+              @if (s.page() === 'reset-password') {
+                <button class="secondary" (click)="s.go('forgot-password')">
+                  Demander un nouveau lien
+                </button>
+              }
+            </div>
+          } @else {
+            @if (s.page() !== 'reset-password' && s.page() !== 'accept-invitation') {
+              <ol class="auth-progress" aria-label="Étapes de création de compte">
+                <li class="is-complete">
+                  <span><tf-icon name="check" /></span>Identité
+                </li>
+                <li class="is-complete">
+                  <span><tf-icon name="check" /></span>Email
+                </li>
+                <li aria-current="step"><span>03</span>Activation</li>
+              </ol>
+            }
+            <form (ngSubmit)="s.completeAccount()" #form="ngForm" class="auth-fields">
+              <label class="auth-field-label"
+                >Mot de passe
+                <div class="auth-input-wrap auth-password-wrap">
+                  <tf-icon name="shield" /><input
+                    name="password"
+                    [type]="showPassword ? 'text' : 'password'"
+                    [(ngModel)]="s.password"
+                    required
+                    minlength="12"
+                    maxlength="200"
+                    autocomplete="new-password"
+                    aria-label="Mot de passe"
+                    aria-describedby="password-length-help"
+                  /><button
+                    type="button"
+                    class="auth-password-toggle"
+                    (click)="showPassword = !showPassword"
+                    [attr.aria-label]="
+                      showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+                    "
+                    [attr.aria-pressed]="showPassword"
+                  >
+                    {{ showPassword ? 'Masquer' : 'Afficher' }}
+                  </button>
+                </div></label
+              >
+              <p
+                class="auth-password-help"
+                id="password-length-help"
+                [class.is-valid]="s.password.length >= 12"
+              >
+                <tf-icon [name]="s.password.length >= 12 ? 'check' : 'shield'" />12 caractères
+                minimum<span>{{ s.password.length }} caractères</span>
+              </p>
+              <label class="auth-field-label"
+                >Confirmer le mot de passe
+                <div class="auth-input-wrap auth-password-wrap">
+                  <tf-icon name="shield" /><input
+                    name="confirmation"
+                    [type]="showConfirmation ? 'text' : 'password'"
+                    [(ngModel)]="s.passwordConfirmation"
+                    required
+                    minlength="12"
+                    maxlength="200"
+                    autocomplete="new-password"
+                    aria-label="Confirmer le mot de passe"
+                  /><button
+                    type="button"
+                    class="auth-password-toggle"
+                    (click)="showConfirmation = !showConfirmation"
+                    [attr.aria-label]="
+                      showConfirmation ? 'Masquer la confirmation' : 'Afficher la confirmation'
+                    "
+                    [attr.aria-pressed]="showConfirmation"
+                  >
+                    {{ showConfirmation ? 'Masquer' : 'Afficher' }}
+                  </button>
+                </div></label
+              >
+              @if (s.passwordConfirmation && s.password !== s.passwordConfirmation) {
+                <p class="auth-password-mismatch">
+                  Les deux mots de passe doivent être identiques.
+                </p>
+              }
+              <button class="primary full auth-submit" [disabled]="s.busy() || form.invalid">
+                {{ s.page() === 'reset-password' ? 'Réinitialiser' : 'Activer mon compte' }} →
+              </button>
+            </form>
+          }
+        }
+      }
+      <div class="auth-account-back">
+        <span>{{
+          s.page() === 'register' ? 'Vous avez déjà un compte ?' : 'Votre espace vous attend.'
+        }}</span
+        ><button class="text-button" (click)="s.go('login')">← Se connecter</button>
+      </div>
+    </section>
+  </div>
+</div>

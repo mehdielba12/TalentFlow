@@ -1,0 +1,175 @@
+<tf-page-header
+  title="Vue d’ensemble"
+  eyebrow="VOTRE RECRUTEMENT, EN UN COUP D’ŒIL"
+  description="Votre activité, vos priorités, vos prochaines rencontres."
+>
+  <span class="workspace-date">{{ date | date: 'EEEE d MMMM' }}</span>
+  <button class="secondary" (click)="s.reload()" [disabled]="s.busy()">↻ Actualiser</button>
+  <button class="primary" (click)="s.go('jobs')"><tf-icon name="plus" /> Gérer les offres</button>
+</tf-page-header>
+<tf-card class="focus-strip"
+  ><div class="today-panel">
+    <div>
+      <span class="eyebrow">VOTRE PROCHAINE ACTION</span>
+      <h2>À faire aujourd’hui</h2>
+    </div>
+    <div class="today-actions">
+      <button (click)="s.go('applications')">
+        <tf-icon name="people" /><b>{{ s.dashboard()?.received || 0 }}</b> Candidatures à examiner</button
+      ><button (click)="s.go('interviews')">
+        <tf-icon name="calendar" /><b>{{ today() }}</b> Entretiens aujourd’hui
+      </button>
+      @if (s.isManager()) {
+        <button (click)="s.go('users')">
+          <tf-icon name="mail" /><b>{{ pendingInvitations() ?? '—' }}</b> Invitations en attente
+        </button>
+      }
+    </div>
+  </div></tf-card
+>
+<div class="stats">
+  <tf-stat
+    label="Offres ouvertes"
+    [value]="s.dashboard()?.published_jobs || 0"
+    icon="briefcase"
+    detail="Offres publiées"
+  />
+  <tf-stat
+    label="Candidatures"
+    [value]="s.dashboard()?.applications || 0"
+    icon="people"
+    detail="Total des dossiers"
+  />
+  <tf-stat
+    label="Entretiens à venir"
+    [value]="s.dashboard()?.upcoming || 0"
+    icon="calendar"
+    [detail]="today() + ' aujourd’hui'"
+  />
+  <tf-stat
+    label="Recrutements"
+    [value]="s.dashboard()?.hired || 0"
+    icon="check"
+    detail="Dossiers à l’étape recrutée"
+  />
+  <tf-stat
+    label="Délai de recrutement"
+    [value]="report()?.summary?.average_days || 0"
+    icon="chart"
+    detail="Jours entre dépôt et recrutement"
+  />
+</div>
+<section class="dashboard-activity" aria-label="Activité du recrutement">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">ANALYSE DU RECRUTEMENT</span>
+      <h2>Activité</h2>
+    </div>
+    <span class="period-indicator"><span class="presence-dot"></span>30 derniers jours · UTC</span>
+  </div>
+  <div class="charts-grid dashboard-activity-grid">
+    <section class="panel activity-panel">
+      <div class="activity-summary">
+        <strong>{{ activityTotal() }}</strong
+        ><span>candidatures reçues<br /><small>sur les 30 derniers jours</small></span>
+      </div>
+      <tf-area-chart
+        title="Candidatures sur 30 jours"
+        [data]="trend()"
+        [loading]="insightsLoading()"
+        [error]="chartError()"
+      />
+    </section>
+    <section class="panel">
+      <tf-donut-chart
+        title="Statuts actuels"
+        [data]="report()?.statuses ?? []"
+        [loading]="insightsLoading()"
+        [error]="chartError()"
+      />
+    </section>
+  </div>
+</section>
+<div class="dashboard-work-grid">
+  <section class="panel pipeline-panel">
+    <div class="section-heading">
+      <h2>Votre pipeline</h2>
+      <button class="text-button" (click)="s.go('reports')">Consulter les rapports →</button>
+    </div>
+    <tf-funnel-chart
+      title="Conversion du recrutement"
+      [data]="report()?.funnel ?? []"
+      [loading]="insightsLoading()"
+      [error]="chartError()"
+    />
+  </section>
+  <section class="panel">
+    <div class="section-heading">
+      <h2>Dernières candidatures</h2>
+      <button class="text-button" (click)="s.go('applications')">Tout voir →</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Candidat</th>
+            <th>Poste</th>
+            <th>Étape</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of s.applications().slice(0, 5); track a.id) {
+            <tr>
+              <td>
+                <div class="person-cell">
+                  <tf-avatar [name]="a.name" />
+                  <div>
+                    <button class="link" (click)="s.openApplication(a)">{{ a.name }}</button
+                    ><small class="block muted" [title]="a.email">{{ a.email }}</small>
+                  </div>
+                </div>
+              </td>
+              <td>{{ a.job_title }}</td>
+              <td>
+                <tf-badge [stage]="a.status" />
+              </td>
+              <td [title]="a.created_at | date: 'dd MMM yyyy, HH:mm'">
+                {{ a.created_at | relativeDate }}
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="empty">Vos prochaines candidatures apparaîtront ici.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<section class="panel upcoming-panel">
+  <div class="section-heading">
+    <h2>Les prochaines rencontres</h2>
+    <button class="text-button" (click)="s.go('interviews')">Voir le planning →</button>
+  </div>
+  @for (i of upcoming(); track i.id) {
+    <article class="interview-row">
+      <div class="date-tile">
+        <strong>{{ i.starts_at | date: 'dd' }}</strong
+        ><span>{{ i.starts_at | date: 'MMM' }}</span>
+      </div>
+      <div class="grow">
+        <h3>{{ i.candidate }}</h3>
+        <p class="muted">{{ i.job_title }} · {{ i.interviewer }}</p>
+        <p>{{ i.location }}</p>
+      </div>
+      <span class="pill">{{ i.starts_at | date: 'HH:mm' }} — {{ i.ends_at | date: 'HH:mm' }}</span>
+    </article>
+  } @empty {
+    <div class="empty">
+      <strong>Votre prochaine rencontre commence ici.</strong>
+      <p>Planifiez un entretien depuis un dossier à l’étape « Entretien ».</p>
+    </div>
+  }
+</section>

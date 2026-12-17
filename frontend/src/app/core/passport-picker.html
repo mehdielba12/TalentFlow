@@ -1,0 +1,102 @@
+<section class="passport-picker" aria-label="Choisir les éléments du Talent Passport">
+  <label class="check-label passport-opt-in"
+    ><input
+      type="checkbox"
+      [(ngModel)]="enabled"
+      [ngModelOptions]="{ standalone: true }"
+      (ngModelChange)="changed()"
+      [disabled]="disabled()"
+    />Joindre des éléments de mon Talent Passport</label
+  >
+  <p>Vous choisissez ce que cette entreprise recevra. Le reste de votre Passport reste privé.</p>
+  @if (enabled) {
+    @if (loading()) {
+      <p role="status">Chargement du Passport enregistré…</p>
+    }
+    @if (error()) {
+      <p class="notice error" role="alert">{{ error() }}</p>
+    }
+    <div class="passport-picker-tools">
+      <a href="/candidate#candidate-passport" target="_blank" rel="noopener"
+        >Ouvrir mon Passport · nouvel onglet</a
+      ><button
+        type="button"
+        class="text-button"
+        (click)="load()"
+        [disabled]="disabled() || loading()"
+      >
+        Actualiser le Passport
+      </button>
+    </div>
+    @if (profile(); as p) {
+      @if (p.version) {
+        <fieldset [disabled]="disabled() || loading()">
+          <legend>Éléments à partager · version privée {{ p.version }}</legend>
+          @if (p.content.introduction) {
+            <label class="check-label"
+              ><input
+                type="checkbox"
+                [(ngModel)]="introduction"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="changed()"
+              />Partager ma présentation</label
+            >
+          }
+          @if (p.content.skills.length) {
+            <div>
+              <strong>Compétences déclarées</strong>
+              <div class="passport-choice-grid">
+                @for (skill of p.content.skills; track skill) {
+                  <label class="check-label"
+                    ><input
+                      type="checkbox"
+                      [checked]="skills.includes(skill)"
+                      (change)="toggleSkill(skill, $any($event.target).checked)"
+                    />{{ skill }}</label
+                  >
+                }
+              </div>
+            </div>
+          }
+          @if (p.content.projects.length) {
+            <div>
+              <strong>Projets et preuves</strong>
+              @for (project of p.content.projects; track project.id) {
+                <label class="check-label passport-project-choice"
+                  ><input
+                    type="checkbox"
+                    [checked]="projects.includes(project.id)"
+                    (change)="toggleProject(project.id, $any($event.target).checked)"
+                  />{{ project.title }}</label
+                >
+              }
+            </div>
+          }
+        </fieldset>
+        <details class="passport-sharing-preview">
+          <summary>Aperçu exact des éléments sélectionnés</summary>
+          <tf-passport-content [content]="preview()" />
+        </details>
+        <label class="check-label"
+          ><input
+            type="checkbox"
+            [(ngModel)]="reviewed"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="emit()"
+            [disabled]="disabled() || loading()"
+          />J’ai vérifié les éléments de mon Passport à partager.</label
+        >
+        <p class="passport-snapshot-note">
+          Une copie datée sera conservée dans cette candidature. Modifier votre Passport privé ne
+          modifiera pas cette copie. Vous pourrez partager une nouvelle version tant que le parcours
+          reste ouvert.
+        </p>
+      } @else {
+        <p class="notice">
+          Votre Passport est encore vide. Préparez-le dans votre espace candidat, puis actualisez
+          cette sélection.
+        </p>
+      }
+    }
+  }
+</section>

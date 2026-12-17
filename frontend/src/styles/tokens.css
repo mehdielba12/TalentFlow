@@ -1,0 +1,167 @@
+/*
+ * TalentFlow design tokens — the only file allowed to hold raw colours.
+ * Light and dark values live side by side through light-dark(); the active
+ * scheme comes from `color-scheme`, driven by data-theme (system, light, dark).
+ */
+:root {
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+:root {
+  /* Neutrals: green-grey, inverted in dark mode */
+  --neutral-50: light-dark(#fafbf8, #17221b);
+  --neutral-100: light-dark(#f2f4ef, #111b15);
+  --neutral-200: light-dark(#e4e8e0, #314138);
+  --neutral-300: light-dark(#cdd4c9, #4a5b50);
+  --neutral-400: light-dark(#9ba797, #7d8f82);
+  --neutral-500: light-dark(#6d7b69, #a4b2a8);
+  --neutral-600: light-dark(#53614f, #b4c1b8);
+  --neutral-700: light-dark(#3e4a3c, #cbd5cd);
+  --neutral-800: light-dark(#273327, #e0e7df);
+  --neutral-900: light-dark(#17231b, #f0f4ec);
+
+  /* Brand */
+  --brand-950: #08140f;
+  --brand-900: light-dark(#0f2e22, #0b1611);
+  --brand-800: #11382b;
+  --brand-600: light-dark(#215741, #a5d5b4);
+  --brand-500: #3f7a5c;
+  --accent-400: #c8f169;
+  --accent-200: #e4f8b5;
+  --accent-ink: #183222;
+  --accent-glow: light-dark(rgb(200 241 105 / 35%), rgb(200 241 105 / 25%));
+  --on-brand: #eef5e9;
+
+  /* Semantic */
+  --primary: var(--brand-600);
+  --primary-hover: light-dark(#153c2c, #bfe6ca);
+  --on-primary: light-dark(#ffffff, #0b1611);
+  --accent: var(--accent-400);
+  --control-line: light-dark(#82917e, #7d8f82);
+  --success: light-dark(#28734b, #8bd5a5);
+  --warning: light-dark(#875b14, #e6c47d);
+  --danger: light-dark(#ad3c38, #ffaaa2);
+  --info: light-dark(#376b98, #99c6ee);
+  --focus: light-dark(#215741, #c8f169);
+  --white: #ffffff;
+  --black: #000000;
+  /* Fixed swatches for always-dark brand panels and theme previews */
+  --paper: #f3f5f1;
+  --paper-line: #dce4db;
+  --night: #17231b;
+  --night-2: #2b3d30;
+  --night-line: #435448;
+  --mist: #9ab3a0;
+  --amber-200: #efcf91;
+  --amber-ink: #553910;
+  --danger-strong: #ba3939;
+  --moss: #6a8e4b;
+
+  /* Pipeline stages: always paired with a label or an icon */
+  --stage-received: light-dark(#596c82, #b1bfd1);
+  --stage-shortlisted: light-dark(#78603e, #dec594);
+  --stage-interview: light-dark(#376b98, #99c6ee);
+  --stage-offered: light-dark(#7562a0, #c9b6ee);
+  --stage-hired: light-dark(#28734b, #8bd5a5);
+  --stage-rejected: light-dark(#ad3c38, #ffaaa2);
+
+  /* Surfaces */
+  --ink: var(--neutral-900);
+  --muted: var(--neutral-600);
+  --forest: var(--primary);
+  --forest-dark: var(--brand-800);
+  --canvas: var(--neutral-100);
+  --surface: light-dark(#ffffff, #1c2921);
+  --line: var(--neutral-200);
+  --sage: light-dark(#edf3e8, #293a2c);
+  --sidebar-ink: var(--on-brand);
+  --sidebar-line: rgb(255 255 255 / 8%);
+  --sidebar-muted: #b5c7c1;
+  --on-brand-muted: #c5d9ca;
+  --glass: light-dark(rgb(255 255 255 / 72%), rgb(28 41 33 / 64%));
+  --glass-dark: rgb(15 46 34 / 62%);
+  --glass-line: light-dark(rgb(255 255 255 / 80%), rgb(255 255 255 / 10%));
+  --glass-blur: 16px;
+
+  /* Depth: one light source (top left), green-tinted shadows, never pure black */
+  --shadow-tint: light-dark(#0f2e22, #000000);
+  --shadow-color: color-mix(in srgb, var(--shadow-tint) 8%, transparent);
+  --edge-light: light-dark(rgb(255 255 255 / 90%), rgb(255 255 255 / 6%));
+  --elev-0: none;
+  --elev-1:
+    inset 0 1px 0 var(--edge-light),
+    0 1px 2px color-mix(in srgb, var(--shadow-tint) 8%, transparent),
+    0 8px 24px -12px color-mix(in srgb, var(--shadow-tint) 18%, transparent);
+  --elev-2:
+    inset 0 1px 0 var(--edge-light),
+    0 2px 4px color-mix(in srgb, var(--shadow-tint) 10%, transparent),
+    0 18px 36px -14px color-mix(in srgb, var(--shadow-tint) 26%, transparent);
+  --elev-3:
+    inset 0 1px 0 var(--edge-light),
+    0 4px 8px color-mix(in srgb, var(--shadow-tint) 10%, transparent),
+    0 28px 56px -18px color-mix(in srgb, var(--shadow-tint) 32%, transparent);
+  --elev-4:
+    inset 0 1px 0 var(--edge-light),
+    0 8px 16px color-mix(in srgb, var(--shadow-tint) 12%, transparent),
+    0 44px 88px -24px color-mix(in srgb, var(--shadow-tint) 42%, transparent);
+  --shadow-1: var(--elev-1);
+  --shadow-2: var(--elev-2);
+  --shadow-3: var(--elev-4);
+  --shadow: var(--shadow-1);
+  --perspective-near: 800px;
+  --perspective-far: 1600px;
+  --tilt-max: 4deg;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --radius: var(--radius-md);
+
+  /* Motion */
+  --dur-instant: 100ms;
+  --dur-quick: 180ms;
+  --dur-base: 280ms;
+  --dur-scene: 640ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: linear(0, 0.36 12%, 0.82 28%, 1.04 42%, 1.06 50%, 1.01 66%, 1);
+  --ease: var(--ease-out);
+  --duration: var(--dur-quick);
+
+  /* Type */
+  --font-sans: 'Inter', Arial, sans-serif;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 32px;
+  --text-4xl: 40px;
+  --text-display: clamp(36px, 5vw + 12px, 56px);
+
+  /* Space: breakpoints are sm 520, md 768, lg 1100, xl 1440 (media queries cannot read variables) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --content-max: 1280px;
+}

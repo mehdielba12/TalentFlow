@@ -1,0 +1,23 @@
+groups:
+  - name: talentflow
+    rules:
+      - alert: TalentFlowUnavailable
+        expr: up{job="talentflow"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "API TalentFlow indisponible"}
+      - alert: TalentFlowDeliveryFailed
+        expr: talentflow_mail_failed > 0 or talentflow_calendar_failed > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "File de livraison : intervention requise"}
+      - alert: TalentFlowErrors
+        expr: rate(talentflow_errors_total[5m]) / clamp_min(rate(talentflow_requests_total[5m]),0.001) > 0.05
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Plus de 5% de réponses serveur en erreur"}
+      - alert: TalentFlowBackupLate
+        expr: time() - talentflow_backup_last_success > 93600
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Aucune sauvegarde réussie depuis 26 heures"}

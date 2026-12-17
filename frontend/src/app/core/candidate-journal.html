@@ -1,0 +1,277 @@
+<section class="candidate-journal journal-workspace" aria-label="Journal de candidature">
+  <div class="journal-workspace-heading">
+    <div>
+      <span class="eyebrow">UN PARCOURS, DES ÉCHANGES</span>
+      <h3>{{ staff() ? 'Journal partagé avec le candidat' : 'Votre journal de candidature' }}</h3>
+      <p>
+        {{
+          staff()
+            ? 'Accompagnez chaque étape avec des messages utiles, relus avant publication.'
+            : 'Les étapes de votre parcours et les nouvelles de l’équipe, dans un même fil.'
+        }}
+      </p>
+    </div>
+    <button class="text-button" (click)="load()" [disabled]="loading() || saving()">
+      Actualiser le journal
+    </button>
+  </div>
+  @defer (on immediate) {
+    <tf-candidate-journey [application]="application()" [staff]="staff()" (changed)="load()" />
+  }
+  @if (!staff()) {
+    <div class="journal-journey-panel">
+      <div class="journal-journey-heading">
+        <span>VOTRE PARCOURS</span><strong>{{ s.label(application().status) }}</strong>
+      </div>
+      <ol class="journey-steps journal-path" aria-label="Étapes de candidature">
+        @for (step of steps; track step) {
+          <li
+            [class.reached]="!!reached(step)"
+            [class.current]="application().status === step"
+            [attr.aria-current]="application().status === step ? 'step' : null"
+          >
+            <span class="step-dot" aria-hidden="true">
+              @if (reached(step)) {
+                <tf-icon name="check" />
+              } @else {
+                {{ $index + 1 }}
+              }
+            </span>
+            <strong>{{ s.label(step) }}</strong>
+            @if (reached(step); as h) {
+              <small>{{ h.created_at | date: 'dd MMM yyyy' }}</small>
+            } @else {
+              <small>Étape possible</small>
+            }
+          </li>
+        }
+      </ol>
+      <p class="journal-journey-note">
+        <tf-icon name="activity" />Chaque candidature avance à son rythme. L’équipe vous informe ici
+        des prochaines étapes.
+      </p>
+    </div>
+    @if (['Rejected', 'Withdrawn'].includes(application().status)) {
+      <div class="journey-ending journal-ending">
+        <tf-icon name="briefcase" />
+        <div>
+          <strong>{{ s.label(application().status) }}</strong>
+          <p>Ce parcours est terminé. Vos échanges restent consultables ci-dessous.</p>
+        </div>
+      </div>
+    }
+    @if (upcoming().length) {
+      <div class="journal-meetings-heading">
+        <tf-icon name="calendar" />
+        <h3>Votre prochaine rencontre</h3>
+      </div>
+      @for (m of upcoming(); track m.id) {
+        <article class="meeting-preparation journal-next-meeting">
+          <div class="journal-next-date">
+            <strong>{{ m.starts_at | date: 'dd' }}</strong
+            ><span>{{ m.starts_at | date: 'MMM' }}</span>
+          </div>
+          <div>
+            <span class="eyebrow">RENCONTRE AVEC {{ m.interviewer }}</span>
+            <h4>
+              {{ m.starts_at | date: 'EEEE dd MMMM, HH:mm' }} — {{ m.ends_at | date: 'HH:mm' }}
+            </h4>
+            <p class="preserve-lines">{{ m.location }}</p>
+            <small>Heures affichées dans votre fuseau local.</small>
+          </div>
+        </article>
+      }
+    }
+  }
+  @if (loading()) {
+    <div class="journal-loading" role="status">
+      <span class="journal-loading-line"></span><span>Chargement du journal…</span>
+    </div>
+  }
+  @if (error()) {
+    <p class="notice error" role="alert">{{ error() }}</p>
+  }
+  @if (staff() && s.canWrite() && application().status !== 'Withdrawn') {
+    <form class="journal-editor journal-composer" (ngSubmit)="save()" #journalForm="ngForm">
+      <div class="journal-composer-heading">
+        <span class="journal-composer-icon"><tf-icon name="mail" /></span>
+        <div>
+          <h4>{{ draftId ? 'Modifier le brouillon' : 'Un message qui accompagne le candidat' }}</h4>
+          <p>Rédigez. Relisez l’aperçu. Partagez au bon moment.</p>
+        </div>
+        <span class="journal-private-label"><tf-icon name="shield" />Brouillon privé</span>
+      </div>
+      <div class="journal-composer-body">
+        <div class="journal-kind-row">
+          <label
+            >Type de message<select name="journalKind" [(ngModel)]="draft.kind">
+              <option value="Message">Message de l’équipe</option>
+              <option value="Preparation">Préparation d’entretien</option>
+              @if (['Hired', 'Rejected'].includes(application().status)) {
+                <option value="Feedback">Feedback final</option>
+              }
+            </select></label
+          >
+          <div class="journal-stage-context">
+            <span>ÉTAPE DE LA CANDIDATURE</span><strong>{{ s.label(application().status) }}</strong>
+          </div>
+        </div>
+        @if (draft.kind === 'Preparation') {
+          <div class="form-grid">
+            <label
+              >Entretien à préparer<select
+                name="journalInterview"
+                [(ngModel)]="draft.interviewId"
+                required
+              >
+                <option value="">Choisir un entretien</option>
+                @for (m of upcoming(); track m.id) {
+                  <option [value]="m.id">
+                    {{ m.starts_at | date: 'dd/MM/yyyy HH:mm' }} · {{ m.interviewer }}
+                  </option>
+                }
+              </select></label
+            ><label
+              >Format de l’entretien<select name="journalFormat" [(ngModel)]="draft.format">
+                <option value="Video">Visioconférence</option>
+                <option value="Phone">Téléphone</option>
+                <option value="Onsite">Sur place</option>
+              </select></label
+            >
+          </div>
+        }
+        <label
+          >{{
+            draft.kind === 'Preparation'
+              ? 'Ce que le candidat doit préparer'
+              : 'Texte destiné au candidat'
+          }}<textarea
+            name="journalBody"
+            [(ngModel)]="draft.body"
+            rows="5"
+            required
+            maxlength="4000"
+            placeholder="Un message clair, utile et personnel…"
+          ></textarea>
+        </label>
+        <div class="journal-composer-helper">
+          <span>Les notes internes et évaluations restent privées.</span
+          ><span>{{ draft.body.length }} / 4 000</span>
+        </div>
+      </div>
+      <div class="journal-composer-footer">
+        <span><tf-icon name="shield" />La publication demande une relecture.</span>
+        <div class="actions">
+          <button
+            class="secondary"
+            [disabled]="saving() || journalForm.invalid || !draft.body.trim()"
+          >
+            Enregistrer le brouillon
+          </button>
+          @if (draftId) {
+            <button type="button" class="text-button" (click)="reset()">
+              Annuler la modification
+            </button>
+          }
+        </div>
+      </div>
+    </form>
+  }
+  <div class="journal-feed-heading">
+    <h4>{{ staff() ? 'Historique des messages' : 'Les messages de l’équipe' }}</h4>
+    <span>{{ entries().length }} message(s)</span>
+  </div>
+  <div class="journal-feed journal-timeline">
+    @for (entry of entries(); track entry.id) {
+      <article
+        class="journal-card journal-entry"
+        [class.draft]="!entry.published_at"
+        [attr.data-kind]="entry.kind"
+      >
+        <span class="journal-entry-marker" aria-hidden="true"
+          ><tf-icon
+            [name]="
+              entry.kind === 'Preparation'
+                ? 'calendar'
+                : entry.kind === 'Feedback'
+                  ? 'check'
+                  : 'mail'
+            "
+        /></span>
+        <div class="journal-entry-meta">
+          <span class="eyebrow"
+            >{{ s.label(entry.stage) }} ·
+            {{ entry.published_at ? 'PARTAGÉ' : 'BROUILLON PRIVÉ' }}</span
+          ><time [attr.datetime]="entry.published_at || entry.created_at">{{
+            entry.published_at || entry.created_at | date: 'dd MMM yyyy · HH:mm'
+          }}</time>
+        </div>
+        <h4>{{ titles[entry.kind] }}</h4>
+        @if (meeting(entry); as m) {
+          <div class="journal-entry-meeting">
+            <tf-icon name="calendar" />
+            <div>
+              <strong>{{ formats[entry.format] }}</strong>
+              <p>{{ m.starts_at | date: 'dd/MM/yyyy HH:mm' }} · {{ m.interviewer }}</p>
+              <p class="preserve-lines">{{ m.location }}</p>
+              @if (m.cancelled) {
+                <span class="badge" data-status="Closed">Entretien annulé</span>
+              }
+            </div>
+          </div>
+        }
+        <p class="preserve-lines journal-body">{{ entry.body }}</p>
+        @if (staff() && !entry.published_at && s.canWrite()) {
+          <div class="actions journal-entry-actions">
+            <button type="button" class="text-button" (click)="edit(entry)" [disabled]="saving()">
+              Modifier le brouillon</button
+            ><button
+              type="button"
+              class="secondary"
+              (click)="approval = entry.id; approved = false"
+              [disabled]="saving()"
+            >
+              Relire avant publication
+            </button>
+          </div>
+          @if (approval === entry.id) {
+            <div class="journal-approval journal-review">
+              <div class="journal-review-heading">
+                <tf-icon name="shield" /><strong>Vérifiez le message avant de le partager.</strong>
+              </div>
+              <p>
+                Le candidat verra le texte ci-dessus. Une fois publié, ce message restera dans son
+                journal.
+              </p>
+              <label class="check-label"
+                ><input
+                  type="checkbox"
+                  [(ngModel)]="approved"
+                  [ngModelOptions]="{ standalone: true }"
+                />J’ai relu ce message et je souhaite le partager.</label
+              ><button class="primary" (click)="publish(entry)" [disabled]="!approved || saving()">
+                Publier pour le candidat
+              </button>
+            </div>
+          }
+        }
+      </article>
+    } @empty {
+      @if (!loading()) {
+        <div class="journal-empty journal-empty-state">
+          <span><tf-icon name="mail" /></span
+          ><strong>{{
+            staff() ? 'Le dialogue commence avec vous.' : 'Votre candidature a bien été reçue.'
+          }}</strong>
+          <p>
+            {{
+              staff()
+                ? 'Le premier message de l’équipe commencera ce journal.'
+                : 'Les messages de l’équipe apparaîtront ici. Vous retrouverez aussi les informations pour préparer vos entretiens.'
+            }}
+          </p>
+        </div>
+      }
+    }
+  </div>
+</section>

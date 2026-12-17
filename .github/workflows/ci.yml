@@ -1,0 +1,107 @@
+name: Validate TalentFlow
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  publication:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test scripts/check-publication.test.mjs
+      - run: node scripts/check-publication.mjs --snapshot tmp/publication
+      - name: Install checksum-verified Gitleaks CLI (MIT)
+        run: |
+          curl --fail --silent --show-error --location https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$RUNNER_TEMP/gitleaks.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check
+          mkdir "$RUNNER_TEMP/gitleaks"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP/gitleaks"
+      - name: Scan publishable files and complete history (redacted)
+        run: |
+          "$RUNNER_TEMP/gitleaks/gitleaks" dir tmp/publication --redact --no-banner
+          "$RUNNER_TEMP/gitleaks/gitleaks" git . --redact --no-banner
+  verify:
+    needs: publication
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/setup.mjs
+      - name: Production configuration contracts (no external service contacted)
+        run: node --test scripts/check-production.test.mjs scripts/check-production-compose.test.mjs
+      - run: docker compose -f docker-compose.yml -f docker-compose.full.yml -f docker-compose.monitoring.yml --profile full --profile monitoring up -d --build
+      - name: Frontend unit tests and production build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm run lint:tokens
+          npm test
+          npm run build
+      - name: Wait for API
+        run: |
+          for n in $(seq 1 30); do
+            curl --fail http://localhost:4200/api/health && exit 0
+            sleep 2
+          done
+          docker compose logs api
+          exit 1
+      - name: Backend unit and integration tests (xUnit, temporary database, Redis, S3)
+        run: |
+          docker run --rm --network talentflow_default --env-file .env -v "$PWD:/repo" -w /repo mcr.microsoft.com/dotnet/sdk:10.0             sh -c 'TALENTFLOW_TEST_DB="Host=db;Username=talentflow;Password=$DB_PASSWORD;Database=talentflow" TALENTFLOW_TEST_REDIS="redis:6379,password=$REDIS_PASSWORD" TALENTFLOW_TEST_S3_URL=http://storage:8333 TALENTFLOW_TEST_S3_SECRET="$STORAGE_SECRET" dotnet test tests/TalentFlow.Tests/TalentFlow.Tests.csproj -c Release'
+      - name: Acceptance checks
+        shell: pwsh
+        run: ./scripts/verify.ps1
+      - run: node scripts/concurrency.mjs
+      - name: Wait for antivirus signatures
+        run: |
+          for n in $(seq 1 120); do
+            [ "$(docker inspect --format '{{.State.Health.Status}}' talentflow-clamav-1)" = "healthy" ] && exit 0
+            sleep 5
+          done
+          exit 1
+      - run: node scripts/verify-v2.mjs
+      - run: node scripts/verify-v3.mjs
+      - run: node scripts/verify-journal.mjs
+      - run: node scripts/load-test.mjs
+      - run: node scripts/verify-monitoring.mjs
+      - name: Calendar provider contracts (mock providers, isolated DB)
+        run: docker run --rm --network talentflow_default --env-file .env -v "$PWD:/repo" -w /repo mcr.microsoft.com/dotnet/sdk:10.0 dotnet run --project tests/calendar/CalendarChecks.csproj
+      - name: Encrypted S3-compatible backup and isolated recovery
+        shell: pwsh
+        run: ./scripts/verify-backup-s3.ps1
+      - run: node scripts/verify-mail-retry.mjs
+      - name: Browser acceptance
+        run: |
+          docker build -f frontend/Dockerfile.e2e -t talentflow-e2e frontend
+          docker run --rm --network host --env-file .env -e TALENTFLOW_URL=http://localhost:4200 -e MAILPIT_URL=http://localhost:8025 -v "$PWD/test-results/browser:/tests/test-results" -v "$PWD/playwright-report:/tests/playwright-report" talentflow-e2e
+      - name: Backup and isolated restore
+        shell: pwsh
+        run: |
+          ./scripts/backup.ps1
+          $latest=Get-ChildItem backups/talentflow-*.dump | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          ./scripts/verify-restore.ps1 -BackupPath $latest.FullName
+      - name: Production HTTPS smoke test with a trusted local CA
+        run: |
+          docker compose --env-file .env -p talentflow-https-test -f deploy/https-test.yml up -d
+          docker compose --env-file .env -p talentflow-https-test -f deploy/https-test.yml run --rm check
+      # Keep traces, database exports, cookies and backup material on the runner.
+      # Test summaries remain in job logs; never upload the entire test-results tree.
+      - if: always()
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.full.yml -f docker-compose.monitoring.yml --profile full --profile monitoring down
+          docker compose --env-file .env -p talentflow-https-test -f deploy/https-test.yml down

@@ -1,0 +1,123 @@
+<div class="auth-layout auth-workspace">
+  <aside class="auth-brand auth-editorial">
+    <div class="auth-brand-signature">
+      <tf-logo [animated]="true" /><span class="auth-brand-category"
+        >LE LIEN ENTRE TALENTS &amp; ÉQUIPES</span
+      >
+    </div>
+    <div class="auth-editorial-copy">
+      <span class="auth-editorial-kicker">UN NOUVEAU CHAPITRE VOUS ATTEND</span>
+      <h2>Les bonnes rencontres<br />font les <em>belles carrières.</em></h2>
+      <p>
+        Des opportunités à découvrir, des échanges à suivre et une place à trouver. Tout commence
+        ici.
+      </p>
+    </div>
+    <tf-scene variant="auth" [compact]="true" />
+    <div class="auth-product-map" aria-label="Votre parcours sur TalentFlow">
+      <div class="auth-product-map-heading">
+        <span>UN PARCOURS PLUS CLAIR</span><tf-icon name="activity" />
+      </div>
+      <div class="auth-map-step">
+        <span class="auth-map-icon"><tf-icon name="briefcase" /></span>
+        <div>
+          <strong>Trouvez votre prochaine opportunité</strong>
+          <p>Explorez les postes ouverts dans les entreprises.</p>
+        </div>
+        <span class="auth-map-index">01</span>
+      </div>
+      <div class="auth-map-step">
+        <span class="auth-map-icon"><tf-icon name="file" /></span>
+        <div>
+          <strong>Donnez vie à votre candidature</strong>
+          <p>Un dossier, vos documents, votre histoire.</p>
+        </div>
+        <span class="auth-map-index">02</span>
+      </div>
+      <div class="auth-map-step">
+        <span class="auth-map-icon"><tf-icon name="people" /></span>
+        <div>
+          <strong>Gardez le lien avec les équipes</strong>
+          <p>Retrouvez le suivi et préparez vos rencontres.</p>
+        </div>
+        <span class="auth-map-index">03</span>
+      </div>
+    </div>
+    <div class="auth-editorial-footer">
+      <span>LE RECRUTEMENT, AVEC ATTENTION.</span><tf-icon name="leaf" />
+    </div>
+  </aside>
+  <div class="auth-form auth-form-workspace">
+    <section class="login-card auth-access-card" aria-labelledby="auth-login-title">
+      <div class="auth-access-icon"><tf-icon name="shield" /></div>
+      <span class="eyebrow">VOTRE ESPACE TALENTFLOW</span>
+      <h1 id="auth-login-title">Heureux de<br />vous retrouver.</h1>
+      <p class="auth-introduction">
+        Connectez-vous pour retrouver votre espace et reprendre le fil de vos échanges.
+      </p>
+      <form (ngSubmit)="s.login()" #loginForm="ngForm" class="auth-fields">
+        <label class="auth-field-label"
+          >Email
+          <div class="auth-input-wrap">
+            <tf-icon name="mail" /><input
+              name="email"
+              type="email"
+              autocomplete="username"
+              [(ngModel)]="s.email"
+              required
+              placeholder="vous@exemple.com"
+              aria-label="Email"
+            /></div
+        ></label>
+        <label class="auth-field-label"
+          >Mot de passe
+          <div class="auth-input-wrap auth-password-wrap">
+            <tf-icon name="shield" /><input
+              name="password"
+              [type]="showPassword ? 'text' : 'password'"
+              autocomplete="current-password"
+              [(ngModel)]="s.password"
+              required
+              placeholder="Votre mot de passe"
+              aria-label="Mot de passe"
+            /><button
+              type="button"
+              class="auth-password-toggle"
+              (click)="showPassword = !showPassword"
+              [attr.aria-label]="
+                showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+              "
+              [attr.aria-pressed]="showPassword"
+            >
+              {{ showPassword ? 'Masquer' : 'Afficher' }}
+            </button>
+          </div></label
+        >
+        <div class="auth-forgot-row">
+          <button type="button" class="text-button" (click)="s.go('forgot-password')">
+            Mot de passe oublié ?
+          </button>
+        </div>
+        <button class="primary full auth-submit" [disabled]="s.busy() || loginForm.invalid">
+          <span>Se connecter →</span>
+          @if (s.busy()) {
+            <span class="auth-busy-dot" aria-hidden="true"></span>
+          }
+        </button>
+      </form>
+      <div class="auth-account-prompt">
+        <span>Votre prochaine opportunité commence ici.</span
+        ><button class="secondary full" (click)="s.go('register')">
+          Créer mon compte candidat
+        </button>
+      </div>
+      <div class="auth-access-note">
+        <tf-icon name="people" />
+        <p>Candidat ou membre d’une équipe ? Votre compte vous dirige vers le bon espace.</p>
+      </div>
+      <button class="text-button auth-back-link" (click)="s.go('careers')">
+        ← Retour aux offres
+      </button>
+    </section>
+  </div>
+</div>

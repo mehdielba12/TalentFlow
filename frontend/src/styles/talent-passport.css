@@ -1,0 +1,122 @@
+:host {
+  display: block;
+}
+.talent-passport {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-block: 24px;
+  box-shadow: var(--elev-1);
+  display: grid;
+  gap: 20px;
+  overflow-wrap: anywhere;
+}
+.passport-heading,
+.passport-meta,
+.passport-projects-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+h2 {
+  font: 32px var(--font-display);
+  margin: 6px 0;
+}
+h3,
+h4,
+p {
+  margin: 0;
+}
+p {
+  line-height: 1.7;
+}
+.passport-heading p,
+.passport-help,
+.passport-projects-heading p,
+.passport-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+.passport-private {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  color: var(--primary);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  background: var(--sage);
+}
+.passport-empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  background: var(--canvas);
+  border-radius: var(--radius-md);
+  padding: 24px;
+}
+.passport-empty p {
+  max-width: 680px;
+  color: var(--muted);
+}
+.passport-empty-mark {
+  color: var(--primary);
+  background: var(--sage);
+  padding: 12px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--elev-2);
+}
+.passport-editor,
+fieldset {
+  display: grid;
+  gap: 18px;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.passport-project-editor {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  display: grid;
+  gap: 16px;
+  background: var(--canvas);
+}
+.passport-project-skills {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.passport-project-skills legend {
+  padding-inline: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.passport-link-editor {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+@media (max-width: 520px) {
+  .talent-passport {
+    padding: 18px;
+  }
+  .passport-project-editor,
+  .passport-empty {
+    padding: 16px;
+  }
+  .passport-link-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

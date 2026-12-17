@@ -1,0 +1,454 @@
+/* tf-scene: always drawn on a deep forest backdrop, lit from the top left. */
+:host {
+  --scene-x: 0deg;
+  --scene-y: 0deg;
+  --parallax-x: 0px;
+  --parallax-y: 0px;
+  --scene-tint: var(--brand-500);
+  --cube: 112px;
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 350px;
+  contain: layout;
+  color: var(--on-brand);
+}
+.scene-light {
+  position: absolute;
+  inset: 0 -10%;
+  background:
+    radial-gradient(ellipse at 30% 25%, var(--accent-glow), transparent 55%),
+    radial-gradient(
+      ellipse at 60% 70%,
+      color-mix(in srgb, var(--scene-tint) 30%, transparent),
+      transparent 60%
+    );
+  pointer-events: none;
+}
+.scene-floor {
+  position: absolute;
+  inset: 22% -12% -10%;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--accent-200) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--accent-200) 6%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 30px 30px;
+  transform: perspective(var(--perspective-near)) rotateX(65deg);
+  mask-image: radial-gradient(ellipse, var(--black) 5%, transparent 66%);
+  pointer-events: none;
+}
+.scene-perspective {
+  position: absolute;
+  inset: 0;
+  perspective: var(--perspective-far);
+}
+.scene-world {
+  position: absolute;
+  width: 420px;
+  height: 320px;
+  left: calc(50% - 210px);
+  top: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(-8deg + var(--scene-y))) rotateY(calc(-16deg + var(--scene-x)));
+  transition: transform var(--dur-scene) var(--ease-out);
+  animation: scene-enter var(--dur-scene) var(--ease-out) both;
+}
+.scene-plinth {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  left: 100px;
+  top: 128px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent-200) 22%, transparent);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--brand-950) 75%, transparent) 0 30%,
+    color-mix(in srgb, var(--scene-tint) 35%, transparent) 31% 60%,
+    transparent 70%
+  );
+  transform: rotateX(78deg) translateZ(-30px);
+}
+
+/* The logo cube: six faces, lime dot on the top face. */
+.cube {
+  position: absolute;
+  left: calc(210px - var(--cube) / 2);
+  top: 92px;
+  width: var(--cube);
+  height: var(--cube);
+  transform-style: preserve-3d;
+  transform: translateZ(40px) rotateX(-22deg) rotateY(-30deg);
+  animation: cube-sway 10s var(--ease-in-out) infinite;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--white) 22%, transparent);
+  backface-visibility: hidden;
+}
+.front {
+  display: grid;
+  place-items: center;
+  transform: translateZ(calc(var(--cube) / 2));
+  background:
+    radial-gradient(circle at 18% 12%, var(--accent-200), transparent 55%),
+    linear-gradient(150deg, var(--accent-200), var(--accent-400) 55%, var(--moss));
+  box-shadow: inset 2px 3px 6px color-mix(in srgb, var(--white) 55%, transparent);
+}
+.front b {
+  color: var(--brand-800);
+  font: 400 88px/1 var(--font-display);
+  letter-spacing: -8px;
+  transform: translateY(-6px);
+}
+.front i {
+  font-style: normal;
+  color: var(--brand-500);
+}
+.back {
+  transform: rotateY(180deg) translateZ(calc(var(--cube) / 2));
+  background: var(--brand-800);
+}
+.right {
+  transform: rotateY(90deg) translateZ(calc(var(--cube) / 2));
+  background: linear-gradient(160deg, var(--moss), var(--brand-800));
+}
+.left {
+  transform: rotateY(-90deg) translateZ(calc(var(--cube) / 2));
+  background: linear-gradient(160deg, var(--accent-200), var(--moss));
+}
+.top {
+  display: grid;
+  place-items: center;
+  transform: rotateX(90deg) translateZ(calc(var(--cube) / 2));
+  background: linear-gradient(135deg, var(--accent-200), var(--accent-400));
+}
+.bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--cube) / 2));
+  background: var(--brand-950);
+  box-shadow: 0 0 60px color-mix(in srgb, var(--brand-950) 80%, transparent);
+}
+.cube-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 30%,
+    var(--white),
+    var(--accent-400) 45%,
+    var(--brand-500)
+  );
+  box-shadow: 0 0 24px var(--accent-glow);
+}
+
+.orbit {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  left: 60px;
+  top: 4px;
+  border: 1px solid color-mix(in srgb, var(--accent-200) 35%, transparent);
+  border-radius: 50%;
+  transform: rotateX(68deg) rotateY(-12deg);
+}
+.orbit-two {
+  width: 350px;
+  height: 350px;
+  left: 35px;
+  top: -20px;
+  transform: rotateX(65deg) rotateY(25deg) rotateZ(25deg);
+  border-color: color-mix(in srgb, var(--accent-200) 17%, transparent);
+}
+
+/* Frosted glass cards float in front of the cube; text stays nearly flat (≤ 6°). */
+.glass-card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 15px;
+  border: 1px solid color-mix(in srgb, var(--white) 22%, transparent);
+  border-radius: var(--radius-md);
+  color: var(--on-brand);
+  background: var(--glass-dark);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--white) 18%, transparent),
+    0 4px 0 color-mix(in srgb, var(--brand-950) 70%, transparent),
+    0 24px 40px color-mix(in srgb, var(--brand-950) 45%, transparent);
+  translate: var(--parallax-x) var(--parallax-y);
+}
+.profile-card {
+  left: -40px;
+  top: 20px;
+  width: 250px;
+  transform: translateZ(110px) rotateY(6deg) rotateZ(-4deg);
+  animation: float-a 8s var(--ease-in-out) infinite;
+}
+.offer-card {
+  right: -14px;
+  top: 214px;
+  width: 236px;
+  transform: translateZ(125px) rotateY(-6deg) rotateZ(4deg);
+  animation: float-b 9s var(--ease-in-out) infinite;
+}
+.glass-card > div {
+  min-width: 0;
+}
+.glass-card small {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--on-brand-muted);
+  margin-bottom: 4px;
+}
+.glass-card strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+.card-plinth {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(145deg, var(--accent-200), var(--accent-400));
+  color: var(--brand-800);
+  box-shadow:
+    inset 1px 2px 0 color-mix(in srgb, var(--white) 60%, transparent),
+    2px 3px 0 var(--moss);
+}
+.card-plinth .tf-icon {
+  width: 20px;
+  height: 20px;
+}
+.scene-check {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-400);
+  color: var(--brand-800);
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  right: -7px;
+  top: -8px;
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+.scene-check .tf-icon {
+  width: 12px;
+  height: 12px;
+}
+.scene-lines {
+  display: flex;
+  gap: 5px;
+  margin-top: 9px;
+}
+.scene-lines i {
+  width: 56px;
+  height: 3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--on-brand) 30%, transparent);
+}
+.scene-lines i + i {
+  width: 26px;
+  background: var(--accent-400);
+}
+.scene-tag {
+  display: block;
+  font-size: 10px;
+  color: var(--on-brand-muted);
+  margin-top: 7px;
+}
+.scene-tag > span {
+  margin-left: 8px;
+  color: var(--accent-400);
+}
+.token {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border: 1px solid color-mix(in srgb, var(--white) 20%, transparent);
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--scene-tint), var(--brand-800));
+  color: var(--accent-200);
+  box-shadow:
+    inset 1px 1px 0 color-mix(in srgb, var(--white) 20%, transparent),
+    3px 5px 0 var(--brand-950),
+    0 14px 26px color-mix(in srgb, var(--brand-950) 50%, transparent);
+}
+.token-calendar {
+  right: 19px;
+  top: 54px;
+  transform: translateZ(80px) rotateY(-20deg) rotateZ(12deg);
+}
+.token-leaf {
+  left: 24px;
+  top: 218px;
+  transform: translateZ(70px) rotateY(20deg) rotateZ(-12deg);
+}
+.token .tf-icon {
+  width: 24px;
+  height: 24px;
+}
+.node {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 25% 20%,
+    var(--white),
+    var(--accent-400) 55%,
+    var(--brand-500)
+  );
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+.node-one {
+  top: 24px;
+  left: 300px;
+  transform: translateZ(45px);
+}
+.node-two {
+  top: 185px;
+  left: 15px;
+  width: 5px;
+  height: 5px;
+}
+.node-three {
+  top: 292px;
+  left: 160px;
+}
+.scene-caption {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--on-brand-muted);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+.scene-caption > span {
+  width: 5px;
+  height: 5px;
+  background: var(--accent-400);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+/* Variants */
+:host(.variant-auth) .offer-card {
+  top: 200px;
+}
+:host(.variant-company) .token-leaf {
+  display: none;
+}
+:host(.compact) {
+  height: 255px;
+}
+:host(.compact) .scene-world {
+  scale: 0.7;
+  transform-origin: 50% 0;
+}
+
+/* Paused off-screen or in a hidden tab; lite mode on low-power devices or data saver. */
+:host(.scene-paused) *,
+:host(.lite) * {
+  animation-play-state: paused;
+}
+:host(.lite) .glass-card {
+  backdrop-filter: none;
+  background: var(--brand-800);
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-world {
+    transform: rotateX(-8deg) rotateY(-16deg);
+  }
+  .glass-card {
+    translate: none;
+  }
+}
+
+@keyframes scene-enter {
+  from {
+    opacity: 0;
+    transform: rotateX(4deg) rotateY(-34deg) translateY(16px);
+  }
+}
+@keyframes cube-sway {
+  0%,
+  100% {
+    transform: translateZ(40px) rotateX(-22deg) rotateY(-30deg) translateY(0);
+  }
+  50% {
+    transform: translateZ(40px) rotateX(-18deg) rotateY(-14deg) translateY(-8px);
+  }
+}
+@keyframes float-a {
+  50% {
+    translate: calc(var(--parallax-x) + 3px) calc(var(--parallax-y) - 7px);
+  }
+}
+@keyframes float-b {
+  50% {
+    translate: calc(var(--parallax-x) - 3px) calc(var(--parallax-y) + 7px);
+  }
+}
+
+@media (max-width: 1100px) {
+  .scene-world {
+    scale: 0.86;
+    transform-origin: 50% 35%;
+  }
+}
+@media (max-width: 768px) {
+  :host {
+    height: 285px;
+  }
+  .scene-world {
+    scale: 0.76;
+    transform-origin: 50% 25%;
+  }
+  .token,
+  .node-two {
+    display: none;
+  }
+  :host(.compact) {
+    height: 200px;
+  }
+  :host(.compact) .scene-world {
+    scale: 0.56;
+    transform-origin: 50% 8%;
+  }
+}
+@media (max-width: 520px) {
+  :host {
+    height: 240px;
+  }
+  .scene-world {
+    scale: 0.64;
+    transform-origin: 50% 20%;
+  }
+  :host(.compact) {
+    height: 160px;
+  }
+  :host(.compact) .scene-world {
+    scale: 0.46;
+    transform-origin: 50% 8%;
+  }
+}

@@ -1,0 +1,25 @@
+# Explicit production overlay. No Mailpit receiver and no public monitoring ports.
+services:
+  backup:
+    extends: {file: docker-compose.backup.yml, service: backup}
+    profiles: [operations]
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    restart: unless-stopped
+    profiles: [operations]
+    volumes:
+      - ./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus:/prometheus
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    restart: unless-stopped
+    profiles: [operations]
+    volumes:
+      - ${ALERTMANAGER_CONFIG:?Set a private production Alertmanager configuration}:/etc/alertmanager/alertmanager.yml:ro
+      - ${ALERT_SMTP_PASSWORD_FILE:?Set the alert SMTP password file}:/run/secrets/alert_smtp_password:ro
+      - alertmanager:/alertmanager
+volumes:
+  backup_scratch:
+  prometheus:
+  alertmanager:

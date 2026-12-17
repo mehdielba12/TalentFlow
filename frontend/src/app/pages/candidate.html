@@ -1,0 +1,328 @@
+<div class="candidate-workspace">
+  <header class="candidate-header">
+    <div>
+      <span class="eyebrow">ESPACE PERSONNEL / VOTRE CARRIÈRE</span>
+      <h1>Mon espace candidat</h1>
+      <p>Une vue claire sur vos opportunités, vos rencontres et vos documents.</p>
+    </div>
+    <button class="primary" (click)="s.go('careers')">Découvrir les offres ↗</button>
+  </header>
+  <section class="candidate-profile" aria-label="Votre espace personnel">
+    <div class="candidate-avatar" aria-hidden="true">{{ initials() }}</div>
+    <div class="candidate-profile-copy">
+      <span class="candidate-overline">VOTRE PROCHAINE ÉTAPE COMMENCE ICI</span>
+      <h2>Bonjour {{ s.session()?.name }}.</h2>
+      <p>Gardez le fil de chaque candidature. L’équipe partage ses nouvelles dans votre journal.</p>
+    </div>
+    <div class="candidate-profile-note">
+      <tf-icon name="shield" /><span
+        >Votre espace privé<br /><strong>Vos documents, votre parcours.</strong></span
+      >
+    </div>
+  </section>
+  <nav class="candidate-section-nav" aria-label="Sections de mon espace">
+    <a href="#candidate-passport" (click)="scrollToSection($event, 'candidate-passport')"><tf-icon name="shield" />Talent Passport</a>
+    <a href="#candidate-applications" (click)="scrollToSection($event, 'candidate-applications')"
+      ><tf-icon name="briefcase" />Candidatures <span>{{ total() ?? '—' }}</span></a
+    >
+    <a href="#candidate-interviews" (click)="scrollToSection($event, 'candidate-interviews')"
+      ><tf-icon name="calendar" />Entretiens <span>{{ interviewTotal() ?? '—' }}</span></a
+    >
+    <a href="#candidate-documents" (click)="scrollToSection($event, 'candidate-documents')"
+      ><tf-icon name="file" />Documents <span>{{ documentTotal() ?? '—' }}</span></a
+    >
+    <small>Les compteurs suivent les filtres de chaque liste.</small>
+  </nav>
+  <div id="candidate-passport">
+    @defer (on immediate) { <tf-talent-passport /> }
+  </div>
+  <section
+    class="panel candidate-section candidate-applications"
+    id="candidate-applications"
+    aria-labelledby="candidate-applications-title"
+  >
+    <div class="candidate-section-heading">
+      <div class="candidate-section-title">
+        <span class="candidate-section-icon"><tf-icon name="briefcase" /></span>
+        <div>
+          <h2 id="candidate-applications-title">Mes candidatures</h2>
+          <p>Chaque opportunité, son étape et les échanges qui comptent.</p>
+        </div>
+      </div>
+      <button class="text-button" (click)="s.reload()" [disabled]="s.busy()">↻ Actualiser</button>
+    </div>
+    <tf-list-toolbar
+      (totalChange)="total.set($event)"
+      caption="mes candidatures"
+      kind="applications"
+      source="/candidate/lists/applications"
+      prefix="applications."
+      [model]="applications()"
+      [refreshKey]="s.candidateApplications()"
+      (rows)="applications.set($event)"
+    />
+    <div class="table-wrap candidate-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Poste &amp; entreprise</th>
+            <th>Étape actuelle</th>
+            <th>Reçue le</th>
+            <th>Suivi &amp; documents</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of applications(); track a.id) {
+            <tr>
+              <td>
+                <div class="candidate-job">
+                  <span class="candidate-company-mark" aria-hidden="true"
+                    ><tf-icon name="briefcase"
+                  /></span>
+                  <div>
+                    <strong>{{ a.job_title }}</strong
+                    ><small>{{ a.company }}</small>
+                  </div>
+                </div>
+              </td>
+              <td><tf-badge [stage]="a.status" /></td>
+              <td>
+                <span class="candidate-table-date">{{ a.created_at | date: 'dd MMM yyyy' }}</span>
+              </td>
+              <td>
+                <div class="candidate-application-actions">
+                  <button class="link" (click)="s.openCandidate(a)">Voir mon suivi →</button>
+                  @if (!['Hired', 'Rejected', 'Withdrawn'].includes(a.status)) {
+                    <button class="text-button danger" (click)="pendingWithdrawal = a.id">
+                      Retirer
+                    </button>
+                  }
+                </div>
+                @if (!['Hired', 'Rejected', 'Withdrawn'].includes(a.status)) {
+                  <label class="candidate-document-select"
+                    >Joindre un document<select
+                      (change)="s.attachDocument(a.id, $any($event.target).value)"
+                    >
+                      <option value="">Choisir un document</option>
+                      @for (d of s.documents(); track d.id) {
+                        <option [value]="d.id">{{ d.filename }}</option>
+                      }
+                    </select></label
+                  >
+                  @if (pendingWithdrawal === a.id) {
+                    <div
+                      class="candidate-inline-confirm"
+                      role="group"
+                      aria-label="Confirmer le retrait"
+                    >
+                      <p>Retirer cette candidature annulera les entretiens en attente.</p>
+                      <div class="actions">
+                        <button class="secondary" (click)="s.withdraw(a); pendingWithdrawal = ''">
+                          Confirmer le retrait</button
+                        ><button class="text-button" (click)="pendingWithdrawal = ''">
+                          Annuler
+                        </button>
+                      </div>
+                    </div>
+                  }
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">
+                <div class="candidate-empty">
+                  <span class="candidate-empty-icon"><tf-icon name="briefcase" /></span
+                  ><strong>Aucune candidature dans cette sélection</strong>
+                  <p>
+                    Vous n’avez pas encore postulé, ou aucun résultat ne correspond à vos filtres.
+                  </p>
+                  <button class="secondary" (click)="s.go('careers')">
+                    Explorer les opportunités <tf-icon name="arrow" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="candidate-section-foot">
+      <tf-icon name="activity" />
+      <p>
+        Ouvrez votre suivi pour retrouver les étapes, les messages de l’équipe et la préparation de
+        vos entretiens.
+      </p>
+    </div>
+  </section>
+  <div class="candidate-detail-grid">
+    <section
+      class="panel candidate-section"
+      id="candidate-interviews"
+      aria-labelledby="candidate-interviews-title"
+    >
+      <div class="candidate-section-heading">
+        <div class="candidate-section-title">
+          <span class="candidate-section-icon"><tf-icon name="calendar" /></span>
+          <div>
+            <h2 id="candidate-interviews-title">Mes entretiens</h2>
+            <p>Vos rencontres, au même endroit.</p>
+          </div>
+        </div>
+      </div>
+      <tf-list-toolbar
+        caption="mes entretiens"
+        kind="interviews"
+        source="/candidate/lists/interviews"
+        prefix="interviews."
+        [model]="interviews()"
+        [refreshKey]="s.candidateInterviews()"
+        (rows)="interviews.set($event)"
+        (totalChange)="interviewTotal.set($event)"
+      />
+      <div class="candidate-timezone">
+        <tf-icon name="clock" /><span>Les heures sont affichées dans votre fuseau local.</span>
+      </div>
+      <div class="candidate-meeting-list">
+        @for (i of interviews(); track i.id) {
+          <article class="interview-row candidate-meeting" [class.is-cancelled]="i.cancelled">
+            <div class="candidate-meeting-date">
+              <span>{{ i.starts_at | date: 'MMM' }}</span
+              ><strong>{{ i.starts_at | date: 'dd' }}</strong
+              ><small>{{ i.starts_at | date: 'EEE' }}</small>
+            </div>
+            <div class="candidate-meeting-body">
+              <h3>{{ i.job_title }}</h3>
+              <p>{{ i.company }}</p>
+              <div class="candidate-meeting-detail">
+                <tf-icon name="clock" /><span
+                  >{{ i.starts_at | date: 'HH:mm' }} — {{ i.ends_at | date: 'HH:mm' }}</span
+                >
+              </div>
+              <div class="candidate-meeting-detail">
+                <tf-icon name="pin" /><span>{{ i.location }}</span>
+              </div>
+              <div class="candidate-meeting-detail">
+                <tf-icon name="people" /><span>{{ i.interviewer }}</span>
+              </div>
+              @if (i.cancelled) {
+                <span class="badge" data-status="Closed">Annulé</span>
+              } @else {
+                <span class="candidate-meeting-status">{{
+                  interviewIsPast(i) ? 'Passé' : 'Planifié'
+                }}</span>
+              }
+            </div>
+          </article>
+        } @empty {
+          <div class="candidate-empty">
+            <span class="candidate-empty-icon"><tf-icon name="calendar" /></span
+            ><strong>Une rencontre à venir ?</strong>
+            <p>Votre prochain entretien apparaîtra ici dès sa planification par l’équipe.</p>
+          </div>
+        }
+      </div>
+    </section>
+    <section
+      class="panel candidate-section"
+      id="candidate-documents"
+      aria-labelledby="candidate-documents-title"
+    >
+      <div class="candidate-section-heading">
+        <div class="candidate-section-title">
+          <span class="candidate-section-icon"><tf-icon name="file" /></span>
+          <div>
+            <h2 id="candidate-documents-title">Mes CV</h2>
+            <p>Espace limité à 25 documents et 50 Mo au total. Les nouvelles versions comptent dans cet espace ; 20 tentatives de dépôt par heure.</p>
+          </div>
+        </div>
+      </div>
+      <label class="candidate-upload"
+        ><span class="candidate-upload-icon"><tf-icon name="plus" /></span
+        ><span class="candidate-upload-copy"
+          ><strong>Ajouter un CV PDF (5 Mo maximum)</strong
+          ><small>Sélectionnez votre fichier sur cet appareil.</small></span
+        ><input
+          aria-label="Ajouter un CV PDF (5 Mo maximum)"
+          type="file"
+          accept="application/pdf,.pdf"
+          (change)="s.uploadCv($event)"
+          [disabled]="s.busy()"
+      /></label>
+      <tf-list-toolbar
+        caption="mes documents"
+        kind="documents"
+        source="/candidate/lists/documents"
+        prefix="documents."
+        [model]="documents()"
+        [refreshKey]="s.documents()"
+        (rows)="documents.set($event)"
+        (totalChange)="documentTotal.set($event)"
+      />
+      <div class="document-list candidate-document-list">
+        @for (d of documents(); track d.id) {
+          <article class="document-card candidate-document">
+            <div class="candidate-document-top">
+              <span class="candidate-pdf-icon" aria-hidden="true">PDF</span>
+              <div class="candidate-document-name">
+                <a class="download-link" [href]="'/api/documents/' + d.id">↓ {{ d.filename }}</a
+                ><small
+                  >{{ d.kind === 'CV' ? 'Curriculum vitæ' : 'Pièce jointe' }} · Document
+                  privé</small
+                >
+              </div>
+            </div>
+            <div class="candidate-document-actions">
+              <label class="candidate-replace text-button"
+                >Nouvelle version<input
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  (change)="s.replaceDocument(d.id, $event)"
+                  [disabled]="s.busy()" /></label
+              ><button
+                class="text-button danger"
+                (click)="pendingDelete = d.id"
+                [disabled]="s.busy()"
+              >
+                Supprimer
+              </button>
+            </div>
+            @if (pendingDelete === d.id) {
+              <div class="notice error candidate-delete-confirm">
+                <span
+                  >Ce document sera supprimé aussi des candidatures auxquelles il est joint.</span
+                >
+                <div class="actions">
+                  <button class="secondary" (click)="s.deleteDocument(d.id); pendingDelete = ''">
+                    Confirmer la suppression</button
+                  ><button class="text-button" (click)="pendingDelete = ''">Annuler</button>
+                </div>
+              </div>
+            }
+          </article>
+        } @empty {
+          <div class="candidate-document-empty">
+            <tf-icon name="file" />
+            <p>Ajoutez votre premier CV pour préparer votre candidature, ou ajustez vos filtres.</p>
+          </div>
+        }
+      </div>
+      <label class="candidate-upload candidate-upload-secondary"
+        ><span class="candidate-upload-icon"><tf-icon name="plus" /></span
+        ><span class="candidate-upload-copy"
+          ><strong>Ajouter une pièce jointe PDF (lettre, attestation…)</strong
+          ><small>Complétez votre dossier avec un document utile.</small></span
+        ><input
+          aria-label="Ajouter une pièce jointe PDF (lettre, attestation…)"
+          type="file"
+          accept="application/pdf,.pdf"
+          (change)="s.uploadAttachment($event)"
+          [disabled]="s.busy()"
+      /></label>
+      <div class="candidate-privacy-note">
+        <tf-icon name="shield" />
+        <p>Vos fichiers sont accessibles aux équipes des entreprises auxquelles vous postulez.</p>
+      </div>
+    </section>
+  </div>
+</div>

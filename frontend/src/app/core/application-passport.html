@@ -1,0 +1,97 @@
+<section class="application-passport" aria-label="Talent Passport partagé">
+  <header class="shared-passport-heading">
+    <div>
+      <span class="eyebrow">DES COMPÉTENCES, DES EXEMPLES</span>
+      <h3>Talent Passport partagé</h3>
+      <p>
+        {{
+          staff()
+            ? 'Uniquement les éléments choisis par le candidat pour ce dossier.'
+            : 'Voici exactement ce que cette entreprise peut consulter.'
+        }}
+      </p>
+    </div>
+    <button type="button" class="text-button" (click)="load()" [disabled]="loading() || saving()">
+      Actualiser les versions
+    </button>
+  </header>
+  @if (error()) {
+    <p class="notice error" role="alert">{{ error() }}</p>
+  }
+  @if (success()) {
+    <p class="notice success" role="status">{{ success() }}</p>
+  }
+  @if (loading()) {
+    <p role="status">Chargement de la version partagée…</p>
+  } @else if (displayed(); as snapshot) {
+    <div class="shared-passport-stamp">
+      <strong>Version partagée {{ snapshot.revision }}</strong
+      ><span
+        >{{ snapshot.sharedAt | date: 'dd MMM yyyy, HH:mm' }} · issue du Passport privé v{{
+          snapshot.sourceVersion
+        }}</span
+      >
+    </div>
+    @if ((sharing()?.revisions?.length || 0) > 1) {
+      <label
+        >Version du Passport à consulter<select
+          [value]="snapshot.id"
+          (change)="show($any($event.target).value)"
+          [disabled]="saving()"
+        >
+          @for (revision of sharing()!.revisions; track revision.id) {
+            <option [value]="revision.id">
+              Version {{ revision.revision }} · {{ revision.sharedAt | date: 'dd/MM/yyyy HH:mm' }}
+            </option>
+          }
+        </select></label
+      >
+    }
+    @if (sharing()?.latest?.id !== snapshot.id) {
+      <p class="notice">
+        Vous consultez une version antérieure. Les évaluations qui la citent restent liées à cette
+        version.
+      </p>
+    }
+    <tf-passport-content [content]="snapshot.content" />
+  } @else if (!error()) {
+    <div class="shared-passport-empty">
+      <p>
+        {{
+          staff()
+            ? 'Le candidat n’a pas partagé de Talent Passport avec cette candidature.'
+            : 'Aucun élément de votre Passport n’a encore été partagé avec cette candidature.'
+        }}
+      </p>
+    </div>
+  }
+  @if (!staff() && !closed() && !editing() && !loading() && sharing()) {
+    <button
+      type="button"
+      class="secondary"
+      (click)="editing.set(true); selection = null; ready.set(false)"
+    >
+      {{ sharing()?.latest ? 'Partager une nouvelle version' : 'Choisir des éléments à partager' }}
+    </button>
+  }
+  @if (editing() && !staff() && !closed()) {
+    <tf-passport-picker
+      [expectedRevision]="sharing()?.latest?.revision || 0"
+      [disabled]="saving()"
+      (selection)="selection = $event"
+      (ready)="ready.set($event)"
+    />
+    <div class="actions">
+      <button
+        class="primary"
+        type="button"
+        (click)="share()"
+        [disabled]="saving() || !ready() || !selection"
+      >
+        Partager cette version du Passport</button
+      ><button type="button" class="text-button" (click)="editing.set(false)" [disabled]="saving()">
+        Annuler le partage
+      </button>
+    </div>
+  }
+</section>

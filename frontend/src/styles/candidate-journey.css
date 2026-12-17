@@ -1,0 +1,147 @@
+:host {
+  display: block;
+}
+.candidate-journey {
+  display: grid;
+  gap: 16px;
+  padding-block: 20px;
+  overflow-wrap: anywhere;
+}
+.journey-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+h3,
+h4,
+p {
+  margin: 0;
+}
+h3 {
+  font: 28px var(--font-display);
+  margin-top: 6px;
+}
+h4 {
+  font-size: 18px;
+}
+p {
+  line-height: 1.65;
+}
+.journey-promise {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 20px;
+  background: var(--sage);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--elev-2);
+}
+.journey-promise.overdue {
+  border-color: var(--warning);
+}
+.journey-action-icon {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  color: var(--primary);
+  background: var(--surface);
+  box-shadow: var(--elev-1);
+}
+.journey-promise-body {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  min-width: 0;
+}
+dl {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+dd {
+  font-size: 14px;
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+small {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 12px;
+}
+.journey-feedback {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  color: var(--primary);
+}
+.journey-feedback.warning {
+  color: var(--warning);
+}
+.journey-awaiting {
+  display: flex;
+  gap: 12px;
+  padding: 20px;
+  border: 1px dashed var(--control-line);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+}
+.journey-editor {
+  display: grid;
+  gap: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  background: var(--surface);
+}
+fieldset {
+  display: grid;
+  gap: 16px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.journey-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.journey-preview {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: var(--canvas);
+  border-inline-start: 3px solid var(--primary);
+  border-radius: var(--radius-sm);
+}
+.journey-preview > span:last-child {
+  color: var(--muted);
+  font-size: 12px;
+}
+.candidate-journey > button {
+  justify-self: start;
+}
+@media (max-width: 520px) {
+  .journey-promise {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+    gap: 12px;
+  }
+  .journey-editor-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .journey-editor {
+    padding: 16px;
+  }
+}

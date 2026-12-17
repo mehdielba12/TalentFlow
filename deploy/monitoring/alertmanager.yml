@@ -1,0 +1,14 @@
+global:
+  smtp_smarthost: mailpit:1025
+  smtp_from: monitoring@localhost.test
+  smtp_require_tls: false
+route:
+  receiver: operations
+  group_wait: 10s
+  group_interval: 5m
+  repeat_interval: 4h
+receivers:
+  - name: operations
+    email_configs:
+      - to: operations@localhost.test
+        send_resolved: true

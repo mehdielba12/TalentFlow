@@ -1,0 +1,721 @@
+/* TalentFlow workspace: restrained surfaces, clear hierarchy, compact working views. */
+.command-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--muted);
+  padding: 7px 9px;
+  min-height: 34px;
+}
+.command-trigger .tf-icon {
+  width: 15px;
+  height: 15px;
+  flex-basis: 15px;
+}
+.command-trigger kbd {
+  font-family: inherit;
+  font-size: 10px;
+}
+@media (max-width: 768px) {
+  .command-trigger kbd {
+    display: none;
+  }
+  .command-trigger {
+    padding: 6px;
+    min-height: 29px;
+  }
+}
+.shell:not(.public) main {
+  width: calc(100% - 224px);
+  margin-left: 224px;
+  padding-inline: 28px;
+  max-width: none;
+}
+.sidebar {
+  width: 224px;
+  background: var(--forest-dark);
+  padding: 24px 12px 16px;
+}
+.sidebar .brand {
+  margin: 0 8px 26px;
+  font-size: 21px;
+  letter-spacing: -0.8px;
+}
+.sidebar .workspace {
+  display: flex;
+  gap: 10px;
+  margin: 0 2px 22px;
+  padding: 12px 10px;
+  background: var(--sidebar-line);
+  border-color: var(--sidebar-line);
+  border-radius: 10px;
+}
+.workspace-monogram {
+  width: 32px;
+  height: 34px;
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-ink) !important;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.workspace-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.workspace-copy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.workspace-copy .eyebrow {
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin: 0;
+  color: var(--sidebar-muted);
+}
+.workspace-copy > span:last-child {
+  font-size: 12px;
+  color: var(--sidebar-muted);
+}
+.nav-group-label {
+  color: var(--sidebar-muted);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  padding: 0 12px;
+  margin: 5px 0 12px;
+}
+.sidebar nav {
+  gap: 4px;
+  margin: 0 0 26px;
+}
+.sidebar nav button,
+.sidebar nav + nav button {
+  min-height: 39px;
+  padding: 10px 12px;
+  gap: 10px;
+  border-radius: 7px;
+  color: var(--sidebar-muted);
+}
+.sidebar nav button span {
+  font-size: 13px;
+}
+.sidebar nav .tf-icon {
+  width: 17px;
+  height: 17px;
+  flex-basis: 17px;
+}
+.sidebar nav button:hover:not(.active) {
+  background: var(--sidebar-line);
+  color: var(--sidebar-ink);
+}
+.sidebar .profile {
+  border-top: 1px solid var(--sidebar-line);
+  padding-top: 16px;
+}
+.sidebar .profile .avatar {
+  width: 30px;
+  height: 30px;
+  background: var(--sidebar-line);
+  color: var(--sidebar-ink);
+  border: 1px solid var(--sidebar-line);
+}
+.sidebar-bottom > button {
+  border: 1px solid var(--sidebar-line);
+  border-radius: 7px;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+.sidebar-bottom > button:after {
+  content: '↗';
+  float: right;
+}
+.workspace-topbar {
+  height: 68px;
+  margin-bottom: 26px;
+  gap: 12px;
+}
+.breadcrumb {
+  font-size: 12px;
+  gap: 12px;
+  white-space: nowrap;
+}
+.topbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.connection-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.connection-indicator > span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--warning);
+}
+.connection-indicator.is-connected > span {
+  background: var(--success);
+}
+@media (max-width: 1100px) {
+  .connection-indicator {
+    display: none;
+  }
+}
+.global-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 240px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 0 10px;
+}
+.global-search .tf-icon {
+  width: 15px;
+  height: 15px;
+  flex-basis: 15px;
+  color: var(--muted);
+}
+.global-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 9px 0;
+  font-size: 12px;
+}
+.global-search button {
+  background: var(--canvas);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 0 5px;
+  min-height: 22px;
+  font-size: 13px;
+}
+.topbar-icon-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--surface);
+}
+.topbar-icon-button .tf-icon {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+}
+.workspace-identity {
+  padding-left: 12px;
+  margin-left: 4px;
+  border-left: 1px solid var(--line);
+  font-size: 12px;
+}
+.workspace-identity .presence-dot {
+  display: none;
+}
+.workspace-identity .avatar {
+  width: 30px;
+  height: 30px;
+}
+.page-heading {
+  margin-bottom: 24px;
+}
+.page-heading .eyebrow {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 1.8px;
+  margin-bottom: 8px;
+  color: var(--primary);
+}
+.page-heading h1 {
+  font-size: 29px;
+  font-weight: 650;
+  letter-spacing: -1.2px;
+}
+.page-heading p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.page-heading .primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.page-heading .primary .tf-icon {
+  width: 15px;
+  height: 15px;
+  flex-basis: 15px;
+}
+.panel,
+.job-card,
+.stat-card {
+  border-color: var(--line);
+  border-radius: 12px;
+  box-shadow: 0 2px 3px color-mix(in srgb, var(--ink) 2%, transparent);
+}
+.panel {
+  padding: 22px;
+}
+.section-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.section-heading .eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  margin-bottom: 6px;
+}
+.section-heading .text-button {
+  font-size: 12px;
+}
+.stat-card .stat-heading {
+  min-height: 24px;
+  font-size: 12px;
+}
+.stat-card .stat-heading .tf-icon {
+  padding: 6px;
+  width: 27px;
+  height: 27px;
+  flex-basis: 27px;
+  border-radius: 8px;
+  color: var(--primary);
+  background: var(--sage);
+}
+.stat-card strong {
+  margin: 5px 0;
+  font-size: 30px;
+  font-weight: 650;
+}
+.stat-card small {
+  font-size: 12px;
+  min-height: 0;
+}
+tf-stat:first-child .stat-card {
+  border-top: 2px solid var(--primary);
+}
+.tf-chart figcaption {
+  font-size: 13px;
+  font-weight: 600;
+}
+tf-area-chart,
+tf-donut-chart,
+tf-bar-list,
+tf-funnel-chart {
+  display: block;
+  min-width: 0;
+}
+.tf-chart .chart-caption {
+  font-size: 12px;
+}
+.chart-tooltip {
+  background: var(--canvas);
+  font-size: 12px;
+  border: 1px solid var(--line);
+  padding: 7px 10px;
+}
+.chart-donut-layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+}
+.chart-donut-layout > svg {
+  width: 160px;
+  margin: 0 auto;
+}
+.chart-legend {
+  gap: 3px;
+}
+.chart-legend button {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  min-height: 29px;
+  padding: 5px 0;
+  font-size: 12px;
+}
+.chart-legend button:last-child {
+  border-bottom: 0;
+}
+.chart-funnel-row {
+  grid-template-columns: 100px minmax(50px, 1fr) 65px;
+  font-size: 12px;
+}
+.chart-funnel-volume svg {
+  height: 25px;
+}
+.chart-conversion small {
+  font-size: 11px;
+}
+.chart-funnel {
+  gap: 14px;
+}
+tf-dashboard .table-wrap table {
+  min-width: 460px;
+  table-layout: fixed;
+}
+th {
+  background: var(--canvas);
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  padding: 12px 10px;
+}
+td {
+  padding: 15px 10px;
+  font-size: 12px;
+}
+.person-cell {
+  gap: 8px;
+}
+.person-cell .link {
+  font-size: 12px;
+  font-weight: 600;
+}
+td .block {
+  font-size: 11px;
+  max-width: 155px;
+}
+.avatar {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+  border: 2px solid var(--surface);
+}
+.badge {
+  font-size: 12px;
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+.filters {
+  padding: 15px;
+  gap: 14px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+.filters label {
+  font-size: 12px;
+}
+.filters input,
+.filters select {
+  font-size: 12px;
+  min-height: 36px;
+  border-color: var(--line);
+  background: var(--canvas);
+}
+.kanban-column {
+  background: color-mix(in srgb, var(--line) 35%, var(--canvas));
+  border-color: var(--line);
+  border-radius: 12px;
+}
+.kanban-title {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.kanban-card {
+  padding: 15px;
+  border-radius: 9px;
+  margin-bottom: 10px;
+  transition:
+    box-shadow var(--duration),
+    border-color var(--duration);
+}
+.kanban-card:hover {
+  box-shadow: var(--shadow-2);
+  border-color: var(--neutral-300);
+}
+.public {
+  background: var(--surface);
+}
+.public-header {
+  padding: 18px max(28px, calc((100vw - 1240px) / 2));
+  min-height: 78px;
+}
+.public-header .brand {
+  font-size: 23px;
+}
+.public-header .text-button {
+  font-size: 12px;
+  color: var(--muted);
+}
+.public-header .secondary {
+  background: var(--forest-dark);
+  color: var(--sidebar-ink);
+  border-color: var(--forest-dark);
+  padding: 11px 17px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+.public main {
+  max-width: 1304px;
+  padding: 30px 32px;
+}
+.jobs-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.job-card {
+  padding: 26px;
+  background: var(--surface);
+  transition:
+    box-shadow var(--duration),
+    border-color var(--duration),
+    transform var(--duration);
+}
+.job-card:hover {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--line));
+  box-shadow: var(--shadow-2);
+}
+.job-card h3 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  margin-bottom: 12px;
+}
+.job-card .description {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin-bottom: 22px;
+}
+.job-card > .primary {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--primary);
+  width: 100%;
+  text-align: left;
+  padding: 13px 15px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+.job-card > .primary:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--surface);
+}
+.auth-layout {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.auth-brand {
+  background: var(--forest-dark);
+  color: var(--sidebar-ink);
+  position: relative;
+}
+.auth-brand h2 {
+  font-family: 'Inter', sans-serif;
+  font-size: 39px;
+  letter-spacing: -1.7px;
+  font-weight: 500;
+}
+.auth-brand h2 em {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 1.2em;
+  color: var(--accent);
+  font-weight: 400;
+}
+.auth-brand .eyebrow,
+.auth-brand p,
+.auth-brand small {
+  color: var(--sidebar-muted);
+}
+.auth-form .login-card h1 {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -1px;
+}
+@media (min-width: 1440px) {
+  .shell:not(.public) main {
+    padding-inline: 44px;
+  }
+}
+@media (max-width: 1100px) {
+  .workspace-date,
+  .workspace-identity {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .global-search {
+    width: 190px;
+  }
+}
+@media (max-width: 768px) {
+  .shell:not(.public) main {
+    width: 100%;
+    margin-left: 0;
+    padding-inline: 16px;
+  }
+  .sidebar {
+    width: 100%;
+    position: static;
+    padding: 13px 16px 10px;
+  }
+  .sidebar .brand {
+    margin: 0;
+    font-size: 20px;
+  }
+  .sidebar .workspace,
+  .nav-group-label {
+    display: none;
+  }
+  .sidebar nav {
+    display: flex;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    gap: 5px;
+    margin: 13px 0 0;
+    padding-bottom: 4px;
+  }
+  .sidebar nav button,
+  .sidebar nav + nav button {
+    padding: 8px 10px;
+    min-height: 33px;
+    flex-shrink: 0;
+  }
+  .sidebar nav button span {
+    font-size: 12px;
+  }
+  .sidebar nav:nth-of-type(2) {
+    border-top: 1px solid var(--sidebar-line);
+    padding-top: 9px;
+    margin-top: 6px;
+  }
+  .sidebar .sidebar-bottom {
+    padding: 0;
+    margin-top: 9px;
+    align-items: center;
+  }
+  .sidebar-bottom > button {
+    border: 0;
+    width: auto;
+    margin: 0;
+    padding: 5px 0;
+    font-size: 11px;
+  }
+  .sidebar-bottom > button:after {
+    padding-left: 10px;
+  }
+  .sidebar .profile {
+    border: 0;
+    padding: 0;
+  }
+  .sidebar .profile .avatar {
+    display: none;
+  }
+  .sidebar .profile button {
+    font-size: 11px;
+  }
+  .workspace-topbar {
+    height: 55px;
+    margin-bottom: 20px;
+  }
+  .breadcrumb {
+    font-size: 11px;
+    gap: 7px;
+  }
+  .global-search {
+    display: none;
+  }
+  .topbar-tools {
+    gap: 5px;
+  }
+  .topbar-icon-button {
+    width: 29px;
+    height: 29px;
+    min-height: 29px;
+    padding: 6px;
+  }
+  .page-heading h1 {
+    font-size: 25px;
+  }
+  .page-heading .eyebrow {
+    font-size: 10px;
+  }
+  .page-heading p {
+    font-size: 12px;
+  }
+  .page-heading {
+    gap: 12px;
+  }
+  .page-heading .primary {
+    font-size: 12px;
+  }
+  tf-dashboard tf-stat:last-child {
+    grid-column: 1 / -1;
+  }
+  tf-dashboard tf-stat:last-child .stat-card {
+    min-height: 90px;
+  }
+  .stat-card strong {
+    font-size: 27px;
+  }
+  .panel {
+    padding: 17px;
+  }
+  .section-heading h2 {
+    font-size: 14px;
+  }
+  .chart-donut-layout {
+    grid-template-columns: 1fr;
+  }
+  .chart-donut-layout > svg {
+    width: 165px;
+  }
+  .chart-legend button {
+    font-size: 12px;
+    padding-block: 8px;
+  }
+  .chart-funnel-row {
+    grid-template-columns: 95px minmax(50px, 1fr) 65px;
+    font-size: 12px;
+  }
+  .public-header {
+    padding: 17px 20px;
+  }
+  .public-header .brand {
+    font-size: 21px;
+  }
+  .public main {
+    padding: 20px 16px;
+  }
+  .jobs-grid {
+    grid-template-columns: 1fr;
+  }
+  .job-card {
+    padding: 22px;
+  }
+  .job-card h3 {
+    font-size: 18px;
+  }
+  .auth-brand h2 {
+    font-size: 29px;
+  }
+}

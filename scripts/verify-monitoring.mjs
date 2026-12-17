@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';import {mkdirSync,writeFileSync} from 'node:fs';
+const name='TalentFlowAcceptance'+randomUUID().slice(0,8),checks=[];const check=(n,ok)=>{assert.ok(ok,n);checks.push(n);console.log('PASS: '+n);};
+const prom='http://localhost:9090',alerts='http://localhost:9093',mail='http://localhost:8025';
+const targets=await(await fetch(prom+'/api/v1/targets')).json();check('Prometheus scrapes API',targets.data.activeTargets.some(t=>t.labels.job==='talentflow'&&t.health==='up'));
+const rules=await(await fetch(prom+'/api/v1/rules')).json();check('Four operational rules loaded',rules.data.groups.some(g=>g.name==='talentflow'&&g.rules.length===4));
+const metric=await(await fetch(prom+'/api/v1/query?query=talentflow_requests_total')).json();check('Request metrics collected',metric.data.result.length===1&&+metric.data.result[0].value[1]>0);
+const payload=[{labels:{alertname:name,severity:'warning'},annotations:{summary:'Synthetic local acceptance alert'},startsAt:new Date().toISOString(),endsAt:new Date(Date.now()+60000).toISOString()}];
+const sent=await fetch(alerts+'/api/v2/alerts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});check('Alertmanager receives synthetic local alert',sent.ok);
+let delivered=false;for(let i=0;i<50&&!delivered;i++){const list=await(await fetch(mail+'/api/v1/messages')).json();for(const item of list.messages.filter(m=>m.To.some(t=>t.Address==='operations@localhost.test'))){const msg=await(await fetch(mail+'/api/v1/message/'+item.ID)).json();if((msg.Text||'').includes(name)||JSON.stringify(msg).includes(name)){delivered=true;break;}}if(!delivered)await new Promise(r=>setTimeout(r,500));}check('Operational alert delivered to local Mailpit',delivered);
+payload[0].endsAt=new Date().toISOString();await fetch(alerts+'/api/v2/alerts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+mkdirSync('test-results',{recursive:true});writeFileSync('test-results/monitoring.json',JSON.stringify({checks,passed:checks.length},null,2));

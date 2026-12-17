@@ -1,0 +1,322 @@
+:host {
+  display: block;
+}
+.career-hero {
+  margin-bottom: 38px;
+}
+.career-hero p {
+  font-size: 14px;
+  max-width: 490px;
+}
+.hero-proof {
+  font-size: 12px;
+}
+.hero-proof strong {
+  font-size: 22px;
+}
+.opportunity-preview {
+  min-height: 98px;
+  padding: 20px;
+}
+.opportunity-preview-copy strong {
+  font-size: 14px;
+}
+.opportunity-preview-copy small,
+.opportunity-preview-copy > span {
+  font-size: 11px;
+}
+.job-card {
+  padding: 28px;
+  gap: 13px;
+  border-radius: 14px;
+}
+.job-card h3 {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+}
+.job-card .description {
+  font-size: 14px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.job-card .job-location {
+  font-size: 12px;
+}
+.job-card .job-card-top {
+  margin-bottom: 14px;
+}
+.job-card > .primary {
+  font-size: 13px;
+  min-height: 43px;
+}
+.offer-details-link {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.offer-details-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.career-step h3 {
+  font-size: 15px;
+}
+.career-step p {
+  font-size: 13px;
+}
+.career-process-heading p {
+  font-size: 13px;
+}
+.company-intro .preserve {
+  font-size: 13px;
+}
+.offer-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  overflow-y: auto;
+  padding: 7vh 24px;
+  background: color-mix(in srgb, var(--forest-dark) 65%, transparent);
+  backdrop-filter: blur(7px);
+}
+.offer-detail {
+  width: min(1060px, 100%);
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+}
+.offer-detail > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 30px;
+  border-bottom: 1px solid var(--line);
+  background: var(--canvas);
+}
+.offer-detail header .eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  margin: 0;
+}
+.offer-close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 23px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  background: var(--surface);
+}
+.offer-detail-heading {
+  display: flex;
+  gap: 22px;
+  padding: 36px;
+  align-items: flex-start;
+}
+.offer-company-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 60px;
+  height: 65px;
+  border-radius: 13px;
+  background: var(--sage);
+  color: var(--primary);
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 40px;
+}
+.offer-detail-heading > div > span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.offer-detail h2 {
+  overflow-wrap: anywhere;
+  font-size: 30px;
+  letter-spacing: -1px;
+  line-height: 1.25;
+  margin: 10px 0 14px;
+}
+.offer-detail-heading > div {
+  min-width: 0;
+}
+.offer-detail-heading p {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+.offer-detail-heading .tf-icon {
+  width: 16px;
+  height: 16px;
+}
+.offer-detail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr);
+  gap: 30px;
+  border-top: 1px solid var(--line);
+  padding: 30px 36px 36px;
+}
+.offer-detail-body .offer-description {
+  margin: 0;
+  width: auto;
+  padding: 0;
+}
+.offer-detail-body h3 {
+  font-size: 17px;
+  margin-bottom: 18px;
+}
+.offer-full-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+.offer-detail-body aside {
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 24px;
+  align-self: start;
+}
+.offer-detail-body aside .eyebrow {
+  font-size: 10px;
+}
+.offer-detail-body aside p {
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+.offer-detail-body aside button {
+  width: 100%;
+  padding: 12px;
+  margin-block: 12px;
+  font-size: 13px;
+}
+.offer-detail-body aside small {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+.offer-detail-body aside .tf-icon {
+  width: 15px;
+  height: 15px;
+  flex-basis: 15px;
+}
+@media (max-width: 768px) {
+  .career-hero p {
+    font-size: 13px;
+  }
+  .job-card {
+    padding: 22px;
+  }
+  .job-card h3 {
+    font-size: 19px;
+  }
+  .job-card .description {
+    font-size: 13px;
+  }
+  .opportunity-preview-copy strong {
+    font-size: 13px;
+  }
+  .opportunity-preview {
+    min-height: 88px;
+    padding: 16px;
+  }
+  .hero-proof {
+    font-size: 11px;
+  }
+  .offer-detail-backdrop {
+    padding: 15px 10px;
+  }
+  .offer-detail > header {
+    padding: 15px 18px;
+    gap: 12px;
+  }
+  .offer-detail header .eyebrow {
+    font-size: 9px;
+  }
+  .offer-detail-heading {
+    padding: 24px 20px;
+    gap: 13px;
+  }
+  .offer-company-mark {
+    width: 44px;
+    height: 48px;
+    font-size: 30px;
+  }
+  .offer-detail h2 {
+    font-size: 24px;
+  }
+  .offer-detail-body {
+    grid-template-columns: 1fr;
+    padding: 24px 20px;
+    gap: 20px;
+  }
+  .offer-detail-body aside {
+    padding: 20px;
+  }
+}
+
+/* Moved from components.css */
+
+.company-select {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  min-width: 180px;
+}
+@media (max-width: 768px) {
+  .company-select {
+    min-width: 150px;
+  }
+}
+
+/* Moved from product.css */
+
+.location-filter {
+  max-width: 320px;
+  margin-bottom: var(--space-4);
+}
+.careers-tools {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.careers-tools .location-filter {
+  padding-top: var(--space-4);
+}
+@media (max-width: 768px) {
+  .careers-tools {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .careers-tools .location-filter {
+    padding-top: 0;
+    max-width: none;
+  }
+}
+
+/* Moved from experience.css */
+
+.careers-tools .filters {
+  box-shadow: none;
+}

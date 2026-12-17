@@ -1,0 +1,229 @@
+<section class="candidate-journey" aria-label="Prochaine étape du parcours">
+  <div class="journey-card-heading">
+    <div>
+      <span class="eyebrow">CANDIDATE JOURNEY</span>
+      <h3>{{ closed() ? 'Le parcours est terminé' : 'La suite, en toute clarté' }}</h3>
+    </div>
+    <button class="text-button" (click)="load()" [disabled]="saving() || loading()">
+      Actualiser le parcours
+    </button>
+  </div>
+  @if (error()) {
+    <p class="notice error" role="alert">{{ error() }}</p>
+  }
+  @if (success()) {
+    <p class="notice success" role="status">{{ success() }}</p>
+  }
+  @if (loading()) {
+    <p role="status">Chargement de la prochaine étape…</p>
+  } @else if (view(); as journey) {
+    @if (staff() && application().candidate_id === null) {
+      <p class="notice">
+        Ce dossier n’est pas rattaché à un compte candidat. Le parcours partagé sera disponible pour
+        une candidature déposée depuis un compte candidat.
+      </p>
+    }
+    @if (journey.plan; as plan) {
+      <article
+        class="journey-promise"
+        [class.overdue]="overdue()"
+        [class.complete]="!!plan.completedAt"
+      >
+        <span class="journey-action-icon"
+          ><tf-icon
+            [name]="
+              closed() || plan.completedAt
+                ? 'check'
+                : plan.actionOwner === 'Team'
+                  ? 'people'
+                  : 'briefcase'
+            "
+        /></span>
+        <div class="journey-promise-body">
+          <span class="eyebrow">{{
+            closed()
+              ? 'DERNIÈRE ÉTAPE ANNONCÉE'
+              : plan.completedAt
+                ? 'LE RELAIS EST PASSÉ'
+                : plan.actionOwner === 'Team'
+                  ? 'L’ÉQUIPE S’OCCUPE DE LA SUITE'
+                  : 'À VOUS DE JOUER'
+          }}</span>
+          <h4>{{ plan.nextStep }}</h4>
+          <p class="preserve-lines">{{ plan.details }}</p>
+          <dl>
+            <div>
+              <dt>Action attendue de</dt>
+              <dd>
+                {{
+                  plan.completedAt
+                    ? 'L’équipe · retour attendu'
+                    : plan.actionOwner === 'Team'
+                      ? 'L’équipe de recrutement'
+                      : staff()
+                        ? 'Le candidat'
+                        : 'Vous'
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>Échéance annoncée</dt>
+              <dd>{{ plan.dueAt | date: 'dd MMM yyyy, HH:mm' }}</dd>
+            </div>
+          </dl>
+          <small
+            >Heures affichées dans votre fuseau local. Actualisé le
+            {{ plan.publishedAt | date: 'dd/MM/yyyy HH:mm' }}.</small
+          >
+          @if (plan.completedAt) {
+            <p class="journey-feedback">
+              <tf-icon name="check" />{{
+                staff() ? 'Le candidat a terminé l’étape le' : 'Vous avez terminé cette étape le'
+              }}
+              {{ plan.completedAt | date: 'dd/MM/yyyy HH:mm' }}.
+              {{ closed() ? '' : 'Le prochain retour appartient à l’équipe.' }}
+            </p>
+          }
+          @if (overdue()) {
+            <p class="journey-feedback warning">
+              <tf-icon name="clock" />L’échéance annoncée est dépassée.
+              {{
+                staff()
+                  ? 'Publiez une nouvelle étape pour tenir le candidat informé.'
+                  : 'L’équipe doit actualiser le suivi de votre parcours.'
+              }}
+            </p>
+          }
+          @if (!staff() && plan.actionOwner === 'Candidate' && !plan.completedAt && !closed()) {
+            <button class="primary" (click)="complete()" [disabled]="saving()">
+              J’ai terminé cette étape
+            </button>
+          }
+        </div>
+      </article>
+    } @else {
+      <div class="journey-awaiting">
+        <tf-icon name="activity" />
+        <p>
+          {{
+            closed()
+              ? 'Aucune prochaine étape n’avait été publiée.'
+              : staff()
+                ? 'Donnez de la visibilité au candidat : précisez la suite et un délai réaliste.'
+                : 'L’équipe n’a pas encore annoncé de prochaine étape. Les informations confirmées apparaîtront ici.'
+          }}
+        </p>
+      </div>
+    }
+    @if (
+      staff() &&
+      session.canWrite() &&
+      !closed() &&
+      !editing() &&
+      application().candidate_id !== null
+    ) {
+      <button class="secondary" (click)="edit()">
+        {{ journey.plan ? 'Actualiser la prochaine étape' : 'Définir la prochaine étape' }}
+      </button>
+    }
+    @if (
+      editing() && staff() && session.canWrite() && !closed() && application().candidate_id !== null
+    ) {
+      <form class="journey-editor" (ngSubmit)="publish()" #journeyForm="ngForm">
+        <h4>Un engagement clair, visible par le candidat</h4>
+        <fieldset [disabled]="saving()">
+          <label
+            >Rechercher un responsable<input
+              name="journeyMemberSearch"
+              [(ngModel)]="memberQuery"
+              (ngModelChange)="findMembers()"
+              maxlength="100"
+          /></label>
+          <label
+            >Responsable du suivi<select
+              name="journeyResponsible"
+              [(ngModel)]="draft.responsibleUserId"
+              required
+            >
+              @if (draft.responsibleUserId && !hasCurrentMember()) {
+                <option [value]="draft.responsibleUserId">Responsable actuel</option>
+              }
+              @for (member of members(); track member.id) {
+                <option [value]="member.id">{{ member.label }}</option>
+              }
+            </select></label
+          >
+          <label
+            >Prochaine étape<input
+              name="journeyNextStep"
+              [(ngModel)]="draft.nextStep"
+              required
+              maxlength="300"
+              placeholder="Ex. Préparer la rencontre avec l’équipe technique"
+          /></label>
+          <label
+            >Informations utiles au candidat<textarea
+              name="journeyDetails"
+              [(ngModel)]="draft.details"
+              maxlength="1500"
+              rows="3"
+              placeholder="Ce qui est attendu, comment se préparer, ce que l’équipe fera ensuite…"
+            ></textarea>
+          </label>
+          <div class="journey-editor-grid">
+            <label
+              >À qui de jouer ?<select name="journeyOwner" [(ngModel)]="draft.actionOwner">
+                <option value="Team">L’équipe de recrutement</option>
+                <option value="Candidate">Le candidat</option>
+              </select></label
+            ><label
+              >Échéance de cette étape<input
+                name="journeyDueAt"
+                type="datetime-local"
+                [(ngModel)]="draft.dueAt"
+                required
+            /></label>
+          </div>
+        </fieldset>
+        <div class="journey-preview">
+          <span class="eyebrow">APERÇU CANDIDAT</span
+          ><strong>{{ draft.nextStep || 'Votre prochaine étape' }}</strong>
+          <p class="preserve-lines">{{ draft.details }}</p>
+          <span
+            >{{ draft.actionOwner === 'Team' ? 'L’équipe de recrutement' : 'À vous de jouer'
+            }}{{ draft.dueAt ? ' · ' + (draft.dueAt | date: 'dd/MM/yyyy HH:mm') : '' }}</span
+          >
+        </div>
+        <label class="check-label"
+          ><input type="checkbox" name="journeyReviewed" [(ngModel)]="reviewed" />J’ai relu cette
+          étape et son échéance avant de les partager.</label
+        >
+        <p class="muted">
+          La publication conserve une trace dans le journal et renouvelle l’étape en cours.
+        </p>
+        <div class="actions">
+          <button
+            class="primary"
+            [disabled]="saving() || journeyForm.invalid || !reviewed || !draft.nextStep.trim()"
+          >
+            Publier la prochaine étape</button
+          ><button
+            class="text-button"
+            type="button"
+            (click)="editing.set(false)"
+            [disabled]="saving()"
+          >
+            Annuler
+          </button>
+        </div>
+      </form>
+    }
+    @if (staff()) {
+      @defer (on immediate) {
+        <tf-journey-automation [applicationId]="application().id" />
+      } @placeholder {
+        <p class="muted">Historique des relances</p>
+      }
+    }
+  }
+</section>

@@ -1,0 +1,11 @@
+services:
+  api:
+    environment:
+      Storage__Provider: S3
+      Storage__S3__ServiceUrl: http://storage:8333
+      Storage__S3__AccessKey: talentflow
+      Storage__S3__SecretKey: ${STORAGE_SECRET:?Run node scripts/setup.mjs}
+      Redis__Configuration: redis:6379,password=${REDIS_PASSWORD:?Run node scripts/setup.mjs}
+    depends_on:
+      storage: {condition: service_healthy}
+      redis: {condition: service_started}

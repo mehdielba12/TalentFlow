@@ -1,0 +1,391 @@
+<section class="decision-room" aria-label="Decision Room">
+  <header class="room-heading">
+    <div>
+      <span class="eyebrow">DES PREUVES, PUIS UNE DÉCISION</span>
+      <h3>Decision Room</h3>
+      <p>Des regards indépendants. Une discussion éclairée. Une conclusion expliquée.</p>
+    </div>
+    <button class="text-button" (click)="load()" [disabled]="loading() || saving()">
+      Actualiser la salle
+    </button>
+  </header>
+  @if (error()) {
+    <p class="notice error" role="alert">{{ error() }}</p>
+  }
+  @if (success()) {
+    <p class="notice success" role="status">{{ success() }}</p>
+  }
+  @if (passportError()) {
+    <p class="notice error" role="alert">{{ passportError() }}</p>
+  }
+  @if (loading()) {
+    <p role="status">Chargement de la salle…</p>
+  } @else if (room(); as r) {
+    <div class="room-status" [class.revealed]="r.revealed">
+      <span class="room-seal"><tf-icon [name]="r.revealed ? 'people' : 'shield'" /></span>
+      <div>
+        <strong>{{
+          r.revealed ? 'Les regards peuvent se croiser' : 'Les avis restent indépendants'
+        }}</strong>
+        <p>
+          {{ submitted() }} / {{ r.panel.length }} avis remis.
+          {{
+            r.revealed
+              ? 'Les preuves et les écarts sont maintenant visibles.'
+              : 'Les avis des autres seront dévoilés quand toute la commission aura terminé.'
+          }}
+        </p>
+      </div>
+    </div>
+    <ul class="room-panel" aria-label="Commission d’évaluation">
+      @for (member of r.panel; track member.userId) {
+        <li>
+          <span class="member-initial" aria-hidden="true">{{ member.name.slice(0, 1) }}</span>
+          <div>
+            <strong>{{ member.name }}</strong
+            ><small
+              >{{ member.submitted ? 'Avis remis' : 'Avis attendu'
+              }}{{ !member.active ? ' · Accès inactif' : '' }}</small
+            >
+          </div>
+          <tf-icon [name]="member.submitted ? 'check' : 'clock'" />
+        </li>
+      }
+    </ul>
+    @if (closed()) {
+      <p class="notice">Ce parcours est terminé. La salle reste consultable.</p>
+    }
+    @if (session.isManager() && !r.revealed && !r.decidedAt && !closed()) {
+      <details class="panel-replacement">
+        <summary>Un évaluateur n’est plus disponible ?</summary>
+        <form (ngSubmit)="replace()" #replacementForm="ngForm">
+          <p>
+            Vous pouvez remplacer un membre qui n’a pas remis son avis. Son brouillon sera effacé ;
+            les avis déjà remis restent scellés.
+          </p>
+          <label
+            >Membre à remplacer<select
+              name="previousMember"
+              [(ngModel)]="replacement.previousUserId"
+              required
+            >
+              <option value="">Choisir un membre</option>
+              @for (member of r.panel; track member.userId) {
+                @if (!member.submitted) {
+                  <option [value]="member.userId">{{ member.name }}</option>
+                }
+              }
+            </select></label
+          >
+          <div class="member-search">
+            <label
+              >Rechercher un remplaçant<input
+                name="replacementSearch"
+                [(ngModel)]="search"
+                maxlength="100" /></label
+            ><button type="button" class="secondary" (click)="findMembers()">Chercher</button>
+          </div>
+          <label
+            >Remplaçant<select name="replacementMember" [(ngModel)]="replacement.userId" required>
+              <option value="">Choisir un recruteur</option>
+              @for (option of options(); track option.id) {
+                <option [value]="option.id">{{ option.label }}</option>
+              }
+            </select></label
+          >
+          <label
+            >Motif du remplacement<textarea
+              name="replacementReason"
+              [(ngModel)]="replacement.reason"
+              required
+              maxlength="1000"
+              rows="2"
+            ></textarea>
+          </label>
+          <label class="check-label"
+            ><input
+              type="checkbox"
+              name="replacementConfirmed"
+              [(ngModel)]="replacementConfirmed"
+            />Je confirme le remplacement et l’effacement du brouillon de ce membre.</label
+          ><button
+            class="secondary"
+            [disabled]="
+              saving() ||
+              replacementForm.invalid ||
+              !replacementConfirmed ||
+              !replacement.reason.trim()
+            "
+          >
+            Remplacer cet évaluateur
+          </button>
+        </form>
+      </details>
+    }
+    @if (isMember() && !mine()?.submittedAt && !r.decidedAt && !closed() && session.canWrite()) {
+      <form class="room-review" (ngSubmit)="save(false)" #reviewForm="ngForm">
+        <div class="section-intro">
+          <h4>Votre regard sur ce profil</h4>
+          <p>0 = non observé. Appuyez chaque note sur un fait, un exemple ou une réponse.</p>
+        </div>
+        <fieldset [disabled]="saving()">
+          @for (criterion of r.criteria; track $index; let i = $index) {
+            <article class="criterion-editor">
+              <span class="criterion-number">0{{ i + 1 }}</span>
+              <div>
+                <h4>{{ criterion }}</h4>
+                <label
+                  >Niveau — {{ criterion
+                  }}<select [name]="'rating-' + i" [(ngModel)]="scores[i].rating">
+                    @for (label of ratings; track $index) {
+                      <option [ngValue]="$index">{{ $index }} · {{ label }}</option>
+                    }
+                  </select></label
+                >
+                <label
+                  >Preuve — {{ criterion
+                  }}<textarea
+                    [name]="'evidence-' + i"
+                    [(ngModel)]="scores[i].evidence"
+                    rows="2"
+                    maxlength="1200"
+                    placeholder="Une situation précise, une réalisation, un point à clarifier…"
+                  ></textarea>
+                </label>
+                <label
+                  >Projet du Passport — {{ criterion
+                  }}<select
+                    [value]="sourceKey(scores[i].source)"
+                    (change)="linkSource(i, $any($event.target).value)"
+                  >
+                    <option value="">Aucun projet lié</option>
+                    @if (scores[i].source && !sourceContent(scores[i].source)) {
+                      <option [value]="sourceKey(scores[i].source)">
+                        Référence déjà liée · actualisez la salle pour la consulter
+                      </option>
+                    }
+                    @for (snapshot of passportSnapshots(); track snapshot.id) {
+                      @for (project of snapshot.content.projects; track project.id) {
+                        <option [value]="snapshot.id + ':' + project.id">
+                          {{ project.title }} · version partagée {{ snapshot.revision }}
+                        </option>
+                      }
+                    }
+                  </select></label
+                >
+                @if (sourceContent(scores[i].source); as content) {
+                  <details class="passport-evidence">
+                    <summary>{{ sourceLabel(scores[i].source) }}</summary>
+                    <tf-passport-content [content]="content" />
+                  </details>
+                }
+              </div>
+            </article>
+          }
+          <label
+            >Votre synthèse<textarea
+              name="reviewSummary"
+              [(ngModel)]="summary"
+              rows="3"
+              maxlength="2000"
+            ></textarea>
+          </label>
+          <label
+            >Votre recommandation<select name="recommendation" [(ngModel)]="recommendation">
+              <option value="">À préciser</option>
+              @for (key of ['Advance', 'Hold', 'Reject']; track key) {
+                <option [value]="key">{{ labels[key] }}</option>
+              }
+            </select></label
+          >
+        </fieldset>
+        <p class="muted">Le brouillon reste privé. Un avis remis est définitif.</p>
+        <div class="actions">
+          <button class="secondary" [disabled]="saving()">Enregistrer mon brouillon</button
+          ><button
+            class="primary"
+            type="button"
+            (click)="save(true)"
+            [disabled]="saving() || !summary.trim() || !recommendation"
+          >
+            Remettre mon avis définitif
+          </button>
+        </div>
+      </form>
+    }
+    @if (mine()?.submittedAt && !r.revealed) {
+      <p class="notice">
+        Votre avis est scellé. Vous pourrez le comparer aux autres dès que chacun aura remis son
+        évaluation.
+      </p>
+    }
+    @if (r.revealed) {
+      <div class="section-intro">
+        <h4>Les preuves en perspective</h4>
+        <p>
+          Les notes éclairent la discussion ; elles ne classent pas automatiquement le candidat.
+        </p>
+      </div>
+      @for (criterion of r.criteria; track $index; let i = $index) {
+        <article class="criterion-comparison">
+          <div class="comparison-heading">
+            <h4>{{ criterion }}</h4>
+            @if (spread(i); as range) {
+              <span class="comparison-range" [class.disagreement]="range.max - range.min >= 2"
+                >{{ range.min }}–{{ range.max }} / 4 ·
+                {{ range.max - range.min >= 2 ? 'Écart à discuter' : 'Regards proches' }}</span
+              >
+            } @else {
+              <span class="muted">Non observé</span>
+            }
+          </div>
+          <div class="evidence-grid">
+            @for (review of r.reviews; track review.userId) {
+              <div class="evidence">
+                <strong>{{ name(review.userId) }}</strong
+                ><span class="evidence-rating"
+                  >{{ review.scores[i].rating }} · {{ ratings[review.scores[i].rating] }}</span
+                >
+                <p class="preserve-lines">
+                  {{
+                    review.scores[i].evidence ||
+                      'Aucune preuve renseignée pour ce critère non observé.'
+                  }}
+                </p>
+                @if (sourceContent(review.scores[i].source); as content) {
+                  <details class="passport-evidence">
+                    <summary>{{ sourceLabel(review.scores[i].source) }}</summary>
+                    <tf-passport-content [content]="content" />
+                  </details>
+                }
+              </div>
+            }
+          </div>
+        </article>
+      }
+    }
+    @for (review of r.reviews; track review.userId) {
+      @if (review.submittedAt) {
+        <article class="review-summary">
+          <div>
+            <strong>{{ name(review.userId) }}</strong
+            ><span class="badge">{{ labels[review.recommendation] }}</span>
+          </div>
+          <p class="preserve-lines">{{ review.summary }}</p>
+          @if (!r.revealed) {
+            <ul>
+              @for (score of review.scores; track $index) {
+                <li>
+                  {{ r.criteria[$index] }} · {{ score.rating }}/4 —
+                  {{ score.evidence || 'Non observé' }}
+                  @if (sourceContent(score.source); as content) {
+                    <details class="passport-evidence">
+                      <summary>{{ sourceLabel(score.source) }}</summary>
+                      <tf-passport-content [content]="content" />
+                    </details>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </article>
+      }
+    }
+    @if (r.decidedAt) {
+      <article class="room-conclusion">
+        <span class="eyebrow">CONCLUSION DE LA COMMISSION</span>
+        <h4>{{ labels[r.conclusion!] }}</h4>
+        <p class="preserve-lines">{{ r.reason }}</p>
+        <small>{{ r.decidedBy }} · {{ r.decidedAt | date: 'dd MMM yyyy, HH:mm' }}</small>
+        <p>
+          Le changement d’étape et le retour au candidat se font depuis le dossier et le journal.
+        </p>
+      </article>
+    } @else if (r.revealed && session.isManager() && !closed()) {
+      <form class="room-conclusion" (ngSubmit)="conclude()" #conclusionForm="ngForm">
+        <h4>Donner une suite à la discussion</h4>
+        <label
+          >Conclusion<select name="conclusion" [(ngModel)]="conclusion">
+            @for (key of ['Advance', 'Hold', 'Reject']; track key) {
+              <option [value]="key">{{ labels[key] }}</option>
+            }
+          </select></label
+        ><label
+          >Justification de la conclusion<textarea
+            name="reason"
+            [(ngModel)]="reason"
+            required
+            maxlength="4000"
+            rows="4"
+            placeholder="Ce qui a fait consensus, les réserves, les éléments à approfondir…"
+          ></textarea>
+        </label>
+        <p>
+          Cette conclusion interne est définitive. Elle ne change pas l’étape du dossier et n’envoie
+          pas de retour au candidat.
+        </p>
+        <label class="check-label"
+          ><input type="checkbox" name="confirmConclusion" [(ngModel)]="confirmed" />J’ai relu les
+          avis et cette conclusion.</label
+        ><button
+          class="primary"
+          [disabled]="saving() || conclusionForm.invalid || !reason.trim() || !confirmed"
+        >
+          Enregistrer la conclusion
+        </button>
+      </form>
+    }
+  } @else if (!error()) {
+    @if (session.canWrite() && !closed()) {
+      <form class="room-setup" (ngSubmit)="setup()" #setupForm="ngForm">
+        <div class="room-status">
+          <tf-icon name="people" />
+          <div>
+            <h4>Réunir les bons regards</h4>
+            <p>
+              Définissez les critères de ce poste et choisissez jusqu’à 8 évaluateurs. Les critères
+              et la commission seront figés dès le premier brouillon enregistré.
+            </p>
+          </div>
+        </div>
+        <label
+          >Critères d’évaluation (un par ligne, 8 maximum)<textarea
+            name="criteria"
+            [(ngModel)]="criteriaText"
+            required
+            rows="4"
+            maxlength="967"
+          ></textarea>
+        </label>
+        <div class="member-search">
+          <label
+            >Rechercher un évaluateur<input
+              name="memberSearch"
+              [(ngModel)]="search"
+              maxlength="100" /></label
+          ><button type="button" class="secondary" (click)="findMembers()" [disabled]="saving()">
+            Chercher
+          </button>
+        </div>
+        <fieldset class="member-picker">
+          <legend>Commission · {{ panel.length }} / 8 sélectionnés</legend>
+          @for (option of options(); track option.id) {
+            <label class="check-label"
+              ><input
+                type="checkbox"
+                [checked]="panel.includes(option.id)"
+                (change)="toggle(option.id, $any($event.target).checked)"
+                [disabled]="!panel.includes(option.id) && panel.length >= 8"
+              />{{ option.label }}</label
+            >
+          }
+        </fieldset>
+        <button class="primary" [disabled]="saving() || setupForm.invalid || !panel.length">
+          Ouvrir la Decision Room
+        </button>
+      </form>
+    } @else {
+      <p class="notice">Aucune salle de décision n’a été ouverte pour ce dossier.</p>
+    }
+  }
+</section>
