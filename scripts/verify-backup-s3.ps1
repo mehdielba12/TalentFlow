@@ -29,7 +29,10 @@ try{
  docker stop $runner | Out-Null
  docker logs $runner --tail 8
  if($scheduled -lt 2){throw 'Two scheduled encrypted S3 backups did not complete'}
- docker run --rm --network talentflow_default --env-file $envPath --entrypoint restic -v "${repoRoot}/test-results/s3-restore:/restore" talentflow-backup restore latest --target /restore
+ # On Linux, restore as the calling user so the restored files can be read and removed afterwards.
+ New-Item -ItemType Directory -Force test-results/s3-restore | Out-Null
+ $userArgs=if($IsLinux){@('--user',"$(id -u):$(id -g)")}else{@()}
+ docker run --rm --network talentflow_default --env-file $envPath @userArgs --entrypoint restic -v "${repoRoot}/test-results/s3-restore:/restore" talentflow-backup --no-cache restore latest --target /restore
  if($LASTEXITCODE){throw 'Restic recovery failed'}
  $snapshot=Join-Path $repoRoot 'test-results/s3-restore/scratch/snapshot'
  $dump=Join-Path $snapshot 'talentflow.dump'
