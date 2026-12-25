@@ -20,6 +20,8 @@
       "@modelcontextprotocol/sdk": "1.32.1"
     },
     "vite": "7.3.8",
+    "beasties": "0.5.7",
+    "semver@^7": "7.8.6",
     "tar": "8.1.9"
   },
   "dependencies": {

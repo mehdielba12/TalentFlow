@@ -105,6 +105,9 @@ public sealed partial class Store
             var offer = await tx.Find<OfferState>("select company_id,state,title from jobs where id=@job for update", new { job })
                 ?? throw new DomainError(404, "Offre introuvable.");
             if (offer.State != "Published") throw new DomainError(409, "Cette offre est fermée.");
+            // Visitors of the public demo can read every dossier of this company.
+            if (await tx.Exists("select 1 from companies where id=@CompanyId and slug=@Slug", new { offer.CompanyId, DemoMode.Slug }))
+                throw new DomainError(403, "Entreprise de démonstration : les candidatures réelles ne sont pas acceptées.");
             if (!await tx.Exists("select 1 from documents where id=@CvId and owner_id=@candidate", new { input.CvId, candidate }))
                 throw new DomainError(400, "Choisissez votre CV PDF.");
             var account = await tx.One<CandidateAccount>("select name,email from users where id=@candidate and active and role='Candidate'", new { candidate });

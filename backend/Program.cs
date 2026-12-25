@@ -54,6 +54,7 @@ builder.Services.AddHostedService<RetentionWorker>();
 builder.Services.AddHostedService<CalendarWorker>();
 builder.Services.AddHostedService<JourneyAutomationWorker>();
 builder.Services.AddHostedService<StorageWorker>();
+builder.Services.AddHostedService<DemoWorker>();
 builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration["DataProtection:KeysPath"] ?? "/keys"));
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolver =
     (o.SerializerOptions.TypeInfoResolver ?? new DefaultJsonTypeInfoResolver()).WithAddedModifier(RowJson.SnakeCaseRows));
@@ -201,6 +202,7 @@ app.MapGet("/api/health", async (Store db) =>
     return Results.Ok(new { status = "ready" });
 });
 app.MapIdentity();
+app.MapDemo();
 app.MapHub<LiveHub>("/api/live").RequireAuthorization("staff");
 app.MapRecruitment();
 app.MapLists();

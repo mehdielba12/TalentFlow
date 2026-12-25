@@ -118,7 +118,12 @@ public sealed class RetentionWorker(Store db, ILogger<RetentionWorker> log) : Ba
         {
             try
             {
-                foreach (var company in await db.List<Guid>("select id from companies")) await db.PurgeCompany(company);
+                foreach (var company in await db.List<Guid>("select id from companies"))
+                {
+                    // One failing company must not postpone the deletion owed by the others.
+                    try { await db.PurgeCompany(company); }
+                    catch (Exception e) { log.LogError("Retention error for company {Company}: {Type}", company, e.GetType().Name); }
+                }
             }
             catch (Exception e) { log.LogError("Retention error: {Type}", e.GetType().Name); }
             try { await Task.Delay(TimeSpan.FromHours(24), stoppingToken); }

@@ -33,6 +33,7 @@ services:
       Calendar__Microsoft__ClientSecret: ${MICROSOFT_CLIENT_SECRET:-}
       App__BaseUrl: https://${DOMAIN:?Domain required}
       AllowedHosts: ${DOMAIN};api
+      Demo__Enabled: ${DEMO_MODE:-false}
       Bootstrap__Email: ${ADMIN_EMAIL:?Initial administrator email required}
       Bootstrap__Password: ${ADMIN_PASSWORD:?Initial administrator password required}
       Bootstrap__Name: ${ADMIN_NAME:-Responsable}
