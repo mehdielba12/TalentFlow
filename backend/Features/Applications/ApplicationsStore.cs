@@ -19,6 +19,19 @@ public static class Pipeline
         Transitions.TryGetValue(oldStatus, out var allowed) && allowed.Contains(newStatus);
 
     public static bool IsClosed(string status) => Closed.Contains(status);
+
+    /// <summary>Stage name written in candidate emails.</summary>
+    public static string Label(string status) => status switch
+    {
+        "Received" => "Candidature reçue",
+        "Shortlisted" => "Présélection",
+        "Interview" => "Entretien",
+        "Offered" => "Offre",
+        "Hired" => "Recrutement",
+        "Rejected" => "Candidature non retenue",
+        "Withdrawn" => "Candidature retirée",
+        _ => status,
+    };
 }
 
 public record StatusChange(string Status, int Version, string Note);
@@ -61,6 +74,9 @@ public sealed partial class Store
         if (input.Note is null || input.Note.Length > 2000) throw new DomainError(400, "La note ne peut dépasser 2 000 caractères.");
         return Transaction(async tx =>
         {
+            // A refusal also cancels interviews: lock the members first, in the same order as scheduling.
+            if (input.Status == "Rejected")
+                await tx.Execute("select user_id from memberships where company_id=@company order by user_id for update", new { company });
             var current = await tx.Find<StatusTarget>(
                 "select status,version,email,name from applications where id=@id and company_id=@company for update",
                 new { id, company }) ?? throw new DomainError(404, "Dossier introuvable.");
@@ -76,8 +92,11 @@ public sealed partial class Store
                 insert into history(application_id,actor,old_status,new_status,note)
                 values(@id,(select name from users where id=@actor),@old,@Status,@note)
                 """, new { id, actor, old = current.Status, input.Status, note = input.Note.Trim() });
+            // An interview that has already started keeps waiting for its evaluation.
+            if (input.Status == "Rejected")
+                await tx.Execute("update interviews set cancelled=true,version=version+1 where application_id=@id and not cancelled and outcome='Pending' and starts_at>now()", new { id });
             await QueueMail(tx, company, current.Email, MailKind.ApplicationUpdate, "Mise à jour de votre candidature",
-                $"Bonjour {current.Name},\nUne nouvelle étape est disponible dans votre espace candidat : {input.Status}. Les notes internes ne sont pas incluses dans cet email.", applicationId: id);
+                $"Bonjour {current.Name},\nUne nouvelle étape est disponible dans votre espace candidat : {Pipeline.Label(input.Status)}. Les notes internes ne sont pas incluses dans cet email.", applicationId: id);
         });
     }
 }

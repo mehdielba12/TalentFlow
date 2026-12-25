@@ -71,5 +71,6 @@ public sealed partial class Store
         await Migrate();
         if (environment.IsDevelopment()) await SeedDemo(config);
         else await BootstrapProduction(config);
+        if (DemoMode.Enabled(config)) await SeedPublicDemo();
     }
 }

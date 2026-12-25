@@ -124,7 +124,8 @@ public sealed partial class Store
         });
     }
 
-    public Task ResetPassword(TokenPasswordInput input)
+    /// <summary>Returns the address of the account whose password was changed.</summary>
+    public Task<string> ResetPassword(TokenPasswordInput input)
     {
         CheckPassword(input.Password);
         return Transaction(async tx =>
@@ -136,6 +137,7 @@ public sealed partial class Store
                     new { hash, item.UserId }) == 0)
                 throw new DomainError(400, "Ce compte ne peut pas être réinitialisé.");
             await tx.Execute("update identity_tokens set used_at=now() where user_id=@UserId and used_at is null", new { item.UserId });
+            return item.Email;
         });
     }
 

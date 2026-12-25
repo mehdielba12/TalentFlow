@@ -10,11 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: node --test scripts/check-publication.test.mjs
@@ -34,10 +34,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: node scripts/setup.mjs
@@ -85,6 +85,8 @@ jobs:
         shell: pwsh
         run: ./scripts/verify-backup-s3.ps1
       - run: node scripts/verify-mail-retry.mjs
+      # The browser tests sign in as the fictitious candidates created by this script.
+      - run: node scripts/seed-demo.mjs
       - name: Browser acceptance
         run: |
           docker build -f frontend/Dockerfile.e2e -t talentflow-e2e frontend

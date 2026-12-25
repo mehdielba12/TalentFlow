@@ -75,7 +75,9 @@ public sealed class MailDispatcher(NpgsqlDataSource source, IConfiguration confi
                 "update mail_outbox set sent_at=now(),attempts=attempts+1,last_error=null where id=@Id",
                 new { message.Id }, transaction, cancellationToken: token));
         }
-        catch (Exception e) when (e is SmtpException or InvalidOperationException)
+        // Any delivery failure must count as an attempt: an uncaught one (malformed address, network
+        // error) would roll back and leave the oldest message blocking the whole queue.
+        catch (Exception e) when (e is not (OperationCanceledException or NpgsqlException))
         {
             logger.LogWarning("Mail delivery failed for outbox message {Id}, attempt {Attempt} ({Type})", message.Id, message.Attempts + 1, e.GetType().Name);
             await connection.ExecuteAsync(new CommandDefinition(

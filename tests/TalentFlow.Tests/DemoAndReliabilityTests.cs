@@ -1,0 +1,116 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
+using Npgsql;
+
+namespace TalentFlow.Tests;
+
+[Collection("database")]
+public sealed class DemoAndReliabilityTests(DatabaseFixture db)
+{
+    [Fact]
+    public async Task Rejecting_a_candidate_cancels_only_future_interviews()
+    {
+        var (company, manager) = await db.Company("atlas");
+        var application = await db.Application(company, "Interview");
+        const string insert = """
+            insert into interviews(company_id,application_id,interviewer_id,starts_at,ends_at,location)
+            values(@company,@application,@manager,now()+@offset*interval '1 hour',now()+@offset*interval '1 hour'+interval '10 minutes','Visio') returning id
+            """;
+        var past = await db.Store.One<Guid>(insert, new { company, application, manager, offset = -7001 });
+        var future = await db.Store.One<Guid>(insert, new { company, application, manager, offset = 7001 });
+        await db.Store.ChangeStatus(application, company, manager, new("Rejected", 1, ""));
+        Assert.False(await db.Store.One<bool>("select cancelled from interviews where id=@past", new { past }));
+        Assert.True(await db.Store.One<bool>("select cancelled from interviews where id=@future", new { future }));
+    }
+
+    [Fact]
+    public async Task Undeliverable_message_is_counted_and_does_not_block_the_queue()
+    {
+        var id = await db.Store.One<Guid>("""
+            insert into mail_outbox(recipient,subject,body,created_at) values('not an address','Test','Test','2000-01-01') returning id
+            """);
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Mail:Host"] = "127.0.0.1", ["Mail:Port"] = "1" }).Build();
+        Assert.Equal(1, await new MailDispatcher(db.Source, config, NullLogger<MailDispatcher>.Instance).Dispatch(CancellationToken.None));
+        Assert.True(await db.Store.Exists("select 1 from mail_outbox where id=@id and attempts=1 and next_attempt>now() and sent_at is null", new { id }));
+        await db.Store.Execute("delete from mail_outbox where id=@id", new { id });
+    }
+
+    [Fact]
+    public async Task Public_demo_is_read_only_refuses_real_applications_and_stays_current()
+    {
+        var database = "talentflow_demo_" + Guid.NewGuid().ToString("N");
+        await db.Store.Execute($"create database {database}");
+        try
+        {
+            var connection = new NpgsqlConnectionStringBuilder(db.ConnectionString) { Database = database }.ConnectionString;
+            await using var factory = new DemoFactory(connection, true);
+            var client = Client(factory);
+            Assert.True((await client.GetFromJsonAsync<JsonElement>("/api/demo")).GetProperty("enabled").GetBoolean());
+            Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/api/demo/session", null)).StatusCode);
+            var me = await client.GetFromJsonAsync<JsonElement>("/api/auth/me");
+            Assert.Equal("Viewer", me.GetProperty("role").GetString());
+            Assert.Equal(15, (await client.GetFromJsonAsync<JsonElement>("/api/lists/applications")).GetProperty("total").GetInt32());
+            Assert.True((await client.GetFromJsonAsync<JsonElement>("/api/dashboard")).GetProperty("upcoming").GetInt32() >= 3);
+            Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("/api/jobs", new { title = "x", location = "x", description = "x" })).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/admin/users")).StatusCode);
+
+            await using var source = NpgsqlDataSource.Create(connection);
+            var store = new Store(source);
+            var candidate = await store.One<Guid>("insert into users(email,name,role,password_hash) values('real@example.test','Real','Candidate','x') returning id");
+            var cv = await store.SaveDocument(candidate, new([1], "cv.pdf"), "CV");
+            var job = await store.One<Guid>("select j.id from jobs j join companies c on c.id=j.company_id where c.slug=@Slug and j.state='Published' limit 1", new { DemoMode.Slug });
+            Assert.Equal(403, (await Assert.ThrowsAsync<DomainError>(() => store.ApplyAsCandidate(job, candidate, new("", cv.Id)))).Status);
+            await store.RequestReset(DemoMode.VisitorEmail, "https://example.test");
+            Assert.False(await store.Exists("select 1 from mail_outbox"));
+
+            await store.SeedPublicDemo(); // a restart never duplicates the data
+            Assert.Equal(15, await store.One<long>("select count(*) from applications"));
+            await store.Execute("update applications set created_at=created_at-interval '10 days'");
+            await store.Execute("update interviews set starts_at=starts_at-interval '10 days',ends_at=ends_at-interval '10 days'");
+            Assert.Equal(10, await store.RefreshPublicDemo());
+            Assert.Equal(0, await store.RefreshPublicDemo());
+            Assert.True(await store.One<long>("select count(*) from interviews where starts_at>now()") >= 3);
+            Assert.False(await store.Exists("select 1 from applications where created_at>now()"));
+        }
+        finally
+        {
+            NpgsqlConnection.ClearAllPools();
+            await db.Store.Execute($"drop database {database} with (force)");
+        }
+    }
+
+    [Fact]
+    public async Task Demo_session_does_not_exist_unless_enabled()
+    {
+        await using var factory = new ApiFactory(db);
+        var client = Client(factory);
+        Assert.False((await client.GetFromJsonAsync<JsonElement>("/api/demo")).GetProperty("enabled").GetBoolean());
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsync("/api/demo/session", null)).StatusCode);
+    }
+
+    static HttpClient Client(WebApplicationFactory<Program> factory)
+    {
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = true });
+        client.DefaultRequestHeaders.Add("X-TalentFlow", "web");
+        return client;
+    }
+
+    sealed class DemoFactory(string connection, bool enabled) : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            builder.UseEnvironment("Production");
+            builder.UseSetting("ConnectionStrings:Database", connection);
+            builder.UseSetting("Demo:Enabled", enabled ? "true" : "false");
+            builder.UseSetting("Bootstrap:Email", "manager@entreprise.test");
+            builder.UseSetting("Bootstrap:Password", DatabaseFixture.DemoPassword);
+            builder.UseSetting("DataProtection:KeysPath", Path.Combine(Path.GetTempPath(), "talentflow-test-keys"));
+            builder.UseSetting("Mail:Host", "127.0.0.1");
+        }
+    }
+}

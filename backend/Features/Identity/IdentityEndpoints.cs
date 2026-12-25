@@ -46,14 +46,23 @@ public static class IdentityEndpoints
             await db.RequestReset(input.Email, BaseUrl(config));
             return Results.Ok(new { message = "Si ce compte existe, un email de réinitialisation a été envoyé." });
         }).RequirePublicRateLimit();
-        auth.MapPost("/reset-password", async (TokenPasswordInput input, Store db) =>
+        auth.MapPost("/reset-password", async (TokenPasswordInput input, Store db, LoginThrottle throttle) =>
         {
-            await db.ResetPassword(input);
+            // The mailbox owner proved their identity: earlier failed logins no longer block them.
+            await throttle.Succeeded(await db.ResetPassword(input));
             return Results.NoContent();
         }).RequirePublicRateLimit();
-        auth.MapPost("/accept-invitation", async (TokenPasswordInput input, Store db) =>
+        auth.MapPost("/accept-invitation", async (TokenPasswordInput input, Store db, LoginThrottle throttle) =>
         {
-            await db.AcceptInvite(input);
+            // For an existing account this checks its password: limit guesses per invitation link.
+            var attempt = "invite:" + input.Token;
+            if (await throttle.IsBlocked(attempt)) throw new DomainError(429, "Trop de tentatives. Réessayez dans quelques minutes.");
+            try { await db.AcceptInvite(input); }
+            catch (DomainError)
+            {
+                await throttle.Failed(attempt);
+                throw;
+            }
             return Results.NoContent();
         }).RequirePublicRateLimit();
 

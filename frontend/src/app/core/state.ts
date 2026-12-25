@@ -294,6 +294,14 @@ export class TalentFlowState {
       this.go(this.isCandidate() ? 'candidate' : 'dashboard');
     });
   }
+  async startDemo() {
+    await this.action(async () => {
+      await this.api.request('/demo/session', 'POST');
+      await this.sessionStore.restore(this.api);
+      await this.refresh();
+      this.go('dashboard');
+    });
+  }
   async logout() {
     await this.action(async () => {
       await this.sessionStore.logout(this.api);

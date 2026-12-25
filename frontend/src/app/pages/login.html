@@ -105,6 +105,19 @@
           }
         </button>
       </form>
+      @if (demo()) {
+        <div class="auth-account-prompt">
+          <span>Vous découvrez TalentFlow ? Données fictives, en lecture seule.</span
+          ><button
+            type="button"
+            class="secondary full"
+            [disabled]="s.busy()"
+            (click)="s.startDemo()"
+          >
+            Essayer la démo sans compte
+          </button>
+        </div>
+      }
       <div class="auth-account-prompt">
         <span>Votre prochaine opportunité commence ici.</span
         ><button class="secondary full" (click)="s.go('register')">
