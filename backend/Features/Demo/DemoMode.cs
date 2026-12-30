@@ -19,7 +19,24 @@ public static class DemoMode
     public const string Slug = "atlas-demo";
     public const string VisitorEmail = "visiteur@atlas-demo.test";
 
+    const string VisitorClaim = "demo";
+
     public static bool Enabled(IConfiguration config) => config.GetValue("Demo:Enabled", false);
+
+    /// <summary>
+    /// Every visitor shares one account, so even what a Viewer may change for themselves (preferences,
+    /// read notifications) is refused: one visitor never alters what the next one sees.
+    /// </summary>
+    public static void UseDemoReadOnly(this WebApplication app) => app.Use(async (ctx, next) =>
+    {
+        var write = ctx.Request.Method is "POST" or "PUT" or "PATCH" or "DELETE";
+        // Leaving, signing in for real and the live connection's handshake stay possible.
+        var allowed = ctx.Request.Path.StartsWithSegments("/api/auth") || ctx.Request.Path.StartsWithSegments("/api/demo")
+            || ctx.Request.Path.StartsWithSegments("/api/live");
+        if (write && !allowed && ctx.User.HasClaim(VisitorClaim, "true"))
+            throw new DomainError(403, "La démonstration est en lecture seule.");
+        await next();
+    });
 
     public static void MapDemo(this WebApplication app)
     {
@@ -39,6 +56,7 @@ public static class DemoMode
                 new Claim(ClaimTypes.Role, visitor.Role),
                 new Claim("version", visitor.SessionVersion.ToString()),
                 new Claim("company", visitor.CompanyId.ToString()),
+                new Claim(VisitorClaim, "true"),
             };
             await ctx.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme)));
             return Results.NoContent();

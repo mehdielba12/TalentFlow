@@ -1,6 +1,7 @@
 using System.Net.Mail;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
 
 namespace TalentFlow;
@@ -33,6 +34,22 @@ public sealed partial class Store
         if (string.IsNullOrEmpty(password) || password.Length < 12 || password.Length > 200)
             throw new DomainError(400, "Utilisez un mot de passe de 12 à 200 caractères.");
     }
+
+    /// <summary>
+    /// The name is copied into emails sent to an address nobody has confirmed yet: without links or
+    /// line breaks, the form cannot be used to send someone else's message from this domain.
+    /// </summary>
+    public static string CheckName(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 120) throw new DomainError(400, "Nom requis (120 caractères maximum).");
+        if (name.Any(char.IsControl) || name.Contains('/') || name.Contains('@') || LinkLike().IsMatch(name))
+            throw new DomainError(400, "Le nom ne peut pas contenir de lien ni d'adresse.");
+        return name.Trim();
+    }
+
+    /// <summary>« exemple.com », which mail readers turn into a link; « J. Martin » and « J.Martin » stay valid.</summary>
+    [GeneratedRegex(@"[\p{L}\d-]{3,}\.\p{L}{2,}")]
+    private static partial Regex LinkLike();
 
     static string TokenHash(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
@@ -71,8 +88,7 @@ public sealed partial class Store
     public Task Register(RegisterInput input, string baseUrl)
     {
         var email = NormalizeEmail(input.Email);
-        if (string.IsNullOrWhiteSpace(input.Name) || input.Name.Length > 120) throw new DomainError(400, "Nom requis (120 caractères maximum).");
-        var name = input.Name.Trim();
+        var name = CheckName(input.Name);
         return Transaction(async tx =>
         {
             var existing = await tx.Find<ExistingAccount>(
@@ -144,8 +160,8 @@ public sealed partial class Store
     public Task Invite(Guid company, Guid actor, InviteInput input, string baseUrl)
     {
         var email = NormalizeEmail(input.Email);
-        if (!StaffRoles.Contains(input.Role) || string.IsNullOrWhiteSpace(input.Name) || input.Name.Length > 120)
-            throw new DomainError(400, "Nom ou rôle invalide.");
+        if (!StaffRoles.Contains(input.Role)) throw new DomainError(400, "Rôle invalide.");
+        var name = CheckName(input.Name);
         return Transaction(async tx =>
         {
             await tx.Execute("select id from companies where id=@company for update", new { company });
@@ -153,8 +169,8 @@ public sealed partial class Store
                 throw new DomainError(409, "Cette adresse appartient à un compte candidat.");
             if (await tx.Exists("select 1 from users u join memberships m on m.user_id=u.id where u.email=@email and m.company_id=@company", new { email, company }))
                 throw new DomainError(409, "Ce collègue appartient déjà à cette entreprise.");
-            await tx.Execute("update identity_tokens set used_at=now() where email=@email and purpose='Invite' and used_at is null", new { email });
-            await TokenMail(tx, company, null, "Invite", email, input.Name.Trim(), input.Role, baseUrl);
+            await tx.Execute("update identity_tokens set used_at=now() where email=@email and company_id=@company and purpose='Invite' and used_at is null", new { email, company });
+            await TokenMail(tx, company, null, "Invite", email, name, input.Role, baseUrl);
             await tx.Execute(
                 "insert into account_audit(company_id,actor_id,action,target_email) values(@company,@actor,'Invitation',@email)",
                 new { company, actor, email });

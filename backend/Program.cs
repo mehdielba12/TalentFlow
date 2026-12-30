@@ -29,6 +29,7 @@ builder.Services.AddSingleton<LiveConnections>();
 builder.Services.AddSingleton<LivePublisher>();
 builder.Services.AddSingleton<RequestMetrics>();
 builder.Services.AddSingleton<LoginThrottle>();
+builder.Services.AddSingleton<MailRequestLimit>();
 builder.Services.AddSingleton<MemoryCounterStore>();
 if (builder.Configuration["Redis:Configuration"] is { Length: > 0 } redis)
 {
@@ -174,6 +175,7 @@ app.Use(async (context, next) =>
 });
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseDemoReadOnly();
 app.Use(async (ctx, next) =>
 {
     await next();

@@ -22,6 +22,21 @@ public sealed class LoginThrottle(ICounterStore counters)
     public Task Succeeded(string email) => counters.Reset(Key(email));
 }
 
+/// <summary>
+/// Account emails anyone can request for an address (activation, password reset): a few per hour, so the
+/// public forms cannot flood a mailbox. Callers answer the same way when the limit is reached.
+/// </summary>
+public sealed class MailRequestLimit(ICounterStore counters)
+{
+    public const int PerHour = 5;
+
+    public async Task<bool> Allow(string? address)
+    {
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Store.NormalizeEmail(address))));
+        return await counters.Increment("mail:" + hash, TimeSpan.FromHours(1)) <= PerHour;
+    }
+}
+
 /// <summary>Per-IP limit of the anonymous endpoints (login, registration, tokens): 60 per minute.</summary>
 public sealed class PublicRateLimit(ICounterStore counters) : IEndpointFilter
 {

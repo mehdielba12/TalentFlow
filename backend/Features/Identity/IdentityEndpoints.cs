@@ -31,9 +31,9 @@ public static class IdentityEndpoints
             await ctx.SignOutAsync();
             return Results.NoContent();
         }).RequireAuthorization();
-        auth.MapPost("/register", async (RegisterInput input, Store db, IConfiguration config) =>
+        auth.MapPost("/register", async (RegisterInput input, Store db, IConfiguration config, MailRequestLimit mails) =>
         {
-            await db.Register(input, BaseUrl(config));
+            if (await mails.Allow(input.Email)) await db.Register(input, BaseUrl(config));
             return Results.Ok(new { message = "Consultez votre email pour activer votre compte." });
         }).RequirePublicRateLimit();
         auth.MapPost("/verify-email", async (TokenPasswordInput input, Store db) =>
@@ -41,9 +41,9 @@ public static class IdentityEndpoints
             await db.VerifyEmail(input);
             return Results.NoContent();
         }).RequirePublicRateLimit();
-        auth.MapPost("/forgot-password", async (EmailInput input, Store db, IConfiguration config) =>
+        auth.MapPost("/forgot-password", async (EmailInput input, Store db, IConfiguration config, MailRequestLimit mails) =>
         {
-            await db.RequestReset(input.Email, BaseUrl(config));
+            if (await mails.Allow(input.Email)) await db.RequestReset(input.Email, BaseUrl(config));
             return Results.Ok(new { message = "Si ce compte existe, un email de réinitialisation a été envoyé." });
         }).RequirePublicRateLimit();
         auth.MapPost("/reset-password", async (TokenPasswordInput input, Store db, LoginThrottle throttle) =>

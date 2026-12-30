@@ -58,6 +58,9 @@ public sealed class DemoAndReliabilityTests(DatabaseFixture db)
             Assert.True((await client.GetFromJsonAsync<JsonElement>("/api/dashboard")).GetProperty("upcoming").GetInt32() >= 3);
             Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("/api/jobs", new { title = "x", location = "x", description = "x" })).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/admin/users")).StatusCode);
+            // Shared by every visitor: not even the preferences of the account can change.
+            Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync("/api/notifications/preferences", new { emailUpdates = false, emailInterviews = false })).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync("/api/notifications/read-all", null)).StatusCode);
 
             await using var source = NpgsqlDataSource.Create(connection);
             var store = new Store(source);
@@ -82,6 +85,45 @@ public sealed class DemoAndReliabilityTests(DatabaseFixture db)
             NpgsqlConnection.ClearAllPools();
             await db.Store.Execute($"drop database {database} with (force)");
         }
+    }
+
+    [Fact]
+    public async Task Inviting_someone_keeps_the_invitation_of_another_company()
+    {
+        var (atlas, atlasManager) = await db.Company("atlas");
+        var (nova, novaManager) = await db.Company("nova");
+        var email = $"colleague-{Guid.NewGuid():N}@example.test";
+        const string pending = "select count(*) from identity_tokens where email=@email and company_id=@company and purpose='Invite' and used_at is null";
+        await db.Store.Invite(atlas, atlasManager, new("Collègue", email, "Viewer"), "https://example.test");
+        await db.Store.Invite(nova, novaManager, new("Collègue", email, "Viewer"), "https://example.test");
+        Assert.Equal(1, await db.Store.One<long>(pending, new { email, company = atlas }));
+        // A second invitation from the same company still replaces its first one.
+        await db.Store.Invite(nova, novaManager, new("Collègue", email, "Recruiter"), "https://example.test");
+        Assert.Equal(1, await db.Store.One<long>(pending, new { email, company = nova }));
+    }
+
+    [Theory]
+    [InlineData("Gagnez un prix sur https://evil.test")]
+    [InlineData("Visitez evil.com")]
+    [InlineData("Bonjour\nNouveau message")]
+    [InlineData("contact@evil.test")]
+    public void Account_emails_cannot_carry_a_link_through_the_name(string name) =>
+        Assert.Equal(400, Assert.Throws<DomainError>(() => Store.CheckName(name)).Status);
+
+    [Theory]
+    [InlineData("J. Martin")]
+    [InlineData("J.Martin")]
+    [InlineData("Salma El-Amrani")]
+    public void Ordinary_names_are_accepted(string name) => Assert.Equal(name, Store.CheckName(name));
+
+    [Fact]
+    public async Task Public_forms_cannot_flood_a_mailbox()
+    {
+        using var counters = new MemoryCounterStore();
+        var limit = new MailRequestLimit(counters);
+        for (var i = 0; i < MailRequestLimit.PerHour; i++) Assert.True(await limit.Allow("Victim@example.test"));
+        Assert.False(await limit.Allow(" victim@example.test"));
+        Assert.True(await limit.Allow("other@example.test"));
     }
 
     [Fact]
