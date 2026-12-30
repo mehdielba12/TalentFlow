@@ -60,6 +60,8 @@ jobs:
 
   deploy:
     needs: images
+    # Skipped until a server exists: set the PUBLIC_DOMAIN repository variable with the SSH secrets.
+    if: vars.PUBLIC_DOMAIN != ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
@@ -92,5 +94,4 @@ jobs:
       - name: Health check
         env:
           URL: https://${{ vars.PUBLIC_DOMAIN }}/api/health
-        if: vars.PUBLIC_DOMAIN != ''
         run: curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors "$URL"
