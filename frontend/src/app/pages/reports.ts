@@ -87,7 +87,7 @@ import { Icon } from '../core/icon';
           ><small>Dossiers au statut Recrutée</small>
         </article>
         <article>
-          <span>Durée moyenne</span><strong>{{ r.summary.average_days }}</strong
+          <span>Durée moyenne</span><strong>{{ r.summary.average_days | number: '1.0-1' }}</strong
           ><small>Jours entre dépôt et recrutement</small>
         </article>
       </div>

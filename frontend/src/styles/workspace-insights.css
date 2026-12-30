@@ -272,9 +272,6 @@
 .upcoming-panel {
   margin-top: 24px;
 }
-.reports-stats {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 .report-count {
   display: flex;
   gap: 16px;
@@ -284,9 +281,6 @@
   width: 140px;
 }
 @media (max-width: 768px) {
-  .reports-stats {
-    grid-template-columns: 1fr;
-  }
   .report-count .pipeline-track {
     width: 80px;
   }
@@ -417,10 +411,13 @@
 
 /* Moved from experience.css */
 
+.workspace-date::first-letter {
+  text-transform: capitalize;
+}
 .workspace-date {
+  display: inline-block;
   color: var(--muted);
   font-size: 12px;
-  text-transform: capitalize;
   padding-inline: 8px;
 }
 .focus-strip .panel {
@@ -466,7 +463,7 @@
   flex-basis: 15px;
   opacity: 0.75;
 }
-tf-dashboard .stats {
+:host .stats:not(.report-metrics) {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 26px;
@@ -559,9 +556,6 @@ tf-dashboard .stats {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.reports-stats {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 .reports-stats article {
   padding: 18px 22px;
   gap: 5px;
@@ -593,7 +587,7 @@ tf-dashboard .stats {
   }
 }
 @media (max-width: 1100px) {
-  tf-dashboard .stats {
+  :host .stats:not(.report-metrics) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .dashboard-activity-grid {
@@ -612,7 +606,7 @@ tf-dashboard .stats {
   .focus-strip .today-actions button {
     font-size: 12px;
   }
-  tf-dashboard .stats {
+  :host .stats:not(.report-metrics) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
@@ -634,8 +628,5 @@ tf-dashboard .stats {
   }
   .reports-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .reports-stats article:last-child {
-    grid-column: 1 / -1;
   }
 }

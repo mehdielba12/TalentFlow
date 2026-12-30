@@ -23,6 +23,8 @@
       color-mix(in srgb, var(--scene-tint) 30%, transparent),
       transparent 60%
     );
+  /* Fades the glow out before the edges of the box, which would otherwise show. */
+  mask-image: radial-gradient(ellipse closest-side, var(--black) 35%, transparent);
   pointer-events: none;
 }
 .scene-floor {
@@ -352,6 +354,9 @@
 }
 
 /* Variants */
+:host(:not(.variant-auth)) .offer-card {
+  top: 196px;
+}
 :host(.variant-auth) .offer-card {
   top: 200px;
 }
@@ -367,9 +372,12 @@
 }
 
 /* Paused off-screen or in a hidden tab; lite mode on low-power devices or data saver. */
-:host(.scene-paused) *,
-:host(.lite) * {
+:host(.scene-paused) * {
   animation-play-state: paused;
+}
+/* No animation at all: pausing it would freeze the scene on its first, transparent frame. */
+:host(.lite) * {
+  animation: none;
 }
 :host(.lite) .glass-card {
   backdrop-filter: none;

@@ -60,8 +60,11 @@
       'accept-invitation',
     ].includes(s.page())
   ) {
-    @defer (on immediate) { <tf-sidebar /> }
-    @placeholder { <aside class="sidebar" aria-label="Chargement de la navigation" aria-busy="true"></aside> }
+    @defer (on immediate) {
+      <tf-sidebar />
+    } @placeholder {
+      <aside class="sidebar" aria-label="Chargement de la navigation" aria-busy="true"></aside>
+    }
   } @else {
     <header class="public-header">
       <a class="brand" (click)="$event.preventDefault(); s.go('careers')" href="/careers"
@@ -100,6 +103,12 @@
   <main id="main-content" tabindex="-1">
     @if (s.isStaff() && titles[s.page()]) {
       <tf-topbar [titles]="titles" />
+    }
+    @if (s.session()?.demo) {
+      <p class="demo-banner" role="note">
+        <strong>Démonstration</strong> Données fictives, en lecture seule. Ouvrez le dossier de Nour
+        Idrissi pour voir une décision complète.
+      </p>
     }
     @if (s.busy()) {
       <div class="loading" role="status">
@@ -169,9 +178,16 @@
           <p class="notice error" role="alert">{{ s.error() }}</p>
         }
         @defer (on immediate) {
-          <tf-passport-picker [disabled]="s.busy()" (selection)="s.applicationPassport = $event" (ready)="s.passportReady.set($event)" />
+          <tf-passport-picker
+            [disabled]="s.busy()"
+            (selection)="s.applicationPassport = $event"
+            (ready)="s.passportReady.set($event)"
+          />
         }
-        <button class="primary full" [disabled]="s.busy() || applyForm.invalid || !s.passportReady()">
+        <button
+          class="primary full"
+          [disabled]="s.busy() || applyForm.invalid || !s.passportReady()"
+        >
           Envoyer ma candidature →
         </button>
       </form>
@@ -209,8 +225,16 @@
         >
           Candidate Journey
         </button>
-        <button [attr.aria-pressed]="s.selectedView() === 'passport'" (click)="s.selectedView.set('passport')">Talent Passport</button>
-        <button [attr.aria-pressed]="s.selectedView() === 'decision'" (click)="s.selectedView.set('decision')">
+        <button
+          [attr.aria-pressed]="s.selectedView() === 'passport'"
+          (click)="s.selectedView.set('passport')"
+        >
+          Talent Passport
+        </button>
+        <button
+          [attr.aria-pressed]="s.selectedView() === 'decision'"
+          (click)="s.selectedView.set('decision')"
+        >
           Decision Room
         </button>
         <button
@@ -278,7 +302,9 @@
         }
       </div>
       <div [hidden]="s.selectedView() !== 'passport'">
-        @defer (when s.selectedView() === 'passport') { <tf-application-passport [application]="a" [staff]="true" /> }
+        @defer (when s.selectedView() === 'passport') {
+          <tf-application-passport [application]="a" [staff]="true" />
+        }
       </div>
       <div [hidden]="s.selectedView() !== 'decision'">
         @defer (when s.selectedView() === 'decision') {

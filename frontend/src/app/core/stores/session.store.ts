@@ -6,6 +6,8 @@ export interface Session {
   role: string;
   companyId?: string | null;
   companyName?: string | null;
+  /** Shared read-only visitor of the public showcase. */
+  demo?: boolean;
 }
 @Injectable({ providedIn: 'root' })
 export class SessionStore {

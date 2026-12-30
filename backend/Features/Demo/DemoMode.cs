@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
@@ -21,6 +22,8 @@ public static class DemoMode
 
     const string VisitorClaim = "demo";
 
+    public static bool IsDemoVisitor(this ClaimsPrincipal user) => user.HasClaim(VisitorClaim, "true");
+
     public static bool Enabled(IConfiguration config) => config.GetValue("Demo:Enabled", false);
 
     /// <summary>
@@ -33,7 +36,7 @@ public static class DemoMode
         // Leaving, signing in for real and the live connection's handshake stay possible.
         var allowed = ctx.Request.Path.StartsWithSegments("/api/auth") || ctx.Request.Path.StartsWithSegments("/api/demo")
             || ctx.Request.Path.StartsWithSegments("/api/live");
-        if (write && !allowed && ctx.User.HasClaim(VisitorClaim, "true"))
+        if (write && !allowed && ctx.User.IsDemoVisitor())
             throw new DomainError(403, "La démonstration est en lecture seule.");
         await next();
     });
@@ -68,6 +71,8 @@ public sealed partial class Store
 {
     sealed record DemoJob(string Title, string Location, string State, string Description);
     sealed record DemoDossier(int Job, string Name, string Status, int DaysAgo, string Message);
+
+    sealed record PassportSnapshotRow(Guid Id, Guid ApplicationId, int Revision, int SourceVersion, string Content, DateTime SharedAt);
 
     static readonly DemoJob[] DemoJobs =
     [
@@ -116,7 +121,7 @@ public sealed partial class Store
             values(@company,@email,@name,@role,@hash,false) returning id
             """, new { company, email, name, role, hash = new PasswordHasher<string>().HashPassword(email, Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N")) });
         const string manager = "Karim Tazi", recruiter = "Nadia Alami";
-        await Member("manager@atlas-demo.test", manager, "Manager");
+        var director = await Member("manager@atlas-demo.test", manager, "Manager");
         var interviewer = await Member("recruiter@atlas-demo.test", recruiter, "Recruiter");
         await Member(DemoMode.VisitorEmail, "Visiteur", "Viewer");
 
@@ -181,8 +186,60 @@ public sealed partial class Store
                     next = dossier.Status == "Offered" ? "Finaliser la proposition" : "Proposer un créneau d'entretien",
                     details = "Exemple de prochaine étape partagée avec la personne candidate.",
                 });
+            if (dossier.Name == "Nour Idrissi") await SeedDemoDecision(tx, application, director, interviewer, At(path.Length - 1));
+            if (dossier.Name == "Youssef Alaoui") await SeedDemoOpenPanel(tx, application, director, interviewer, At(path.Length - 1));
         }
     });
+
+    static readonly string[] DemoCriteria = ["Qualité du code", "Conception d'API", "Communication", "Autonomie"];
+
+    /// <summary>A finished panel: shared Passport, two revealed reviews citing it, and the manager's conclusion.</summary>
+    static async Task SeedDemoDecision(Tx tx, Guid application, Guid manager, Guid recruiter, DateTime at)
+    {
+        var project = Guid.NewGuid();
+        var snapshot = await ShareDemoPassport(tx, application, at.AddDays(-3), new(
+            "Développeuse full stack, j'aime les applications métier dont les règles sont claires et testées.",
+            ["C#", "ASP.NET Core", "Angular", "PostgreSQL"],
+            [new(project, "Gestion de stock pour une coopérative", "Trois entrepôts suivaient leurs stocks dans des tableurs séparés.",
+                "J'ai conçu l'API, le modèle de données et les écrans de réception.", "Une seule source fiable et des inventaires deux fois plus rapides.",
+                ["C#", "PostgreSQL"], [])]));
+        PassportReference source = new(snapshot, project);
+        await tx.Execute("""
+            insert into decision_rooms(application_id,criteria,version,conclusion,reason,decided_by,decided_at)
+            values(@application,cast(@criteria as jsonb),4,'Advance',@reason,@manager,@at)
+            """, new { application, manager, at, criteria = JsonSerializer.Serialize(DemoCriteria),
+                reason = "Les deux avis concordent sur la qualité du code. L'écart sur l'autonomie sera suivi pendant l'intégration." });
+        await DemoReview(tx, application, manager, at.AddHours(-5), "Profil solide, à l'aise pour expliquer ses choix.", [
+            new(4, "Exercice structuré, tests lisibles, cas limites traités.", source), new(3, "Contrats d'API clairs et erreurs bien définies.", source),
+            new(4, "Réponses précises, sait dire quand elle ne sait pas."), new(2, "A surtout travaillé avec un référent technique.")]);
+        await DemoReview(tx, application, recruiter, at.AddHours(-8), "Très bonne compréhension du besoin métier.", [
+            new(3, "Code simple à relire, nommage soigné."), new(3, "A justifié la pagination et les index.", source),
+            new(4, "Écoute, reformule et illustre par des exemples."), new(4, "A mené seule la migration des données.", source)]);
+    }
+
+    /// <summary>A panel under way: one review is submitted and stays sealed until the second one is.</summary>
+    static async Task SeedDemoOpenPanel(Tx tx, Guid application, Guid manager, Guid recruiter, DateTime at)
+    {
+        await ShareDemoPassport(tx, application, at, new("Je conçois des applications de bout en bout, de la base de données à l'interface.",
+            ["C#", "TypeScript", "Docker"],
+            [new(Guid.NewGuid(), "Réservation de salles", "Une école gérait ses salles par email.", "J'ai développé l'application et son déploiement.",
+                "Les doubles réservations ont disparu.", ["C#", "TypeScript"], [])]));
+        await tx.Execute("insert into decision_rooms(application_id,criteria,version) values(@application,cast(@criteria as jsonb),2)",
+            new { application, criteria = JsonSerializer.Serialize(DemoCriteria) });
+        await DemoReview(tx, application, recruiter, at.AddHours(4), "Bon premier échange.", [
+            new(3, "Projet personnel propre et documenté."), new(0, ""), new(3, "Présentation claire."), new(3, "A géré seul son déploiement.")]);
+        await tx.Execute("insert into decision_reviews(application_id,user_id) values(@application,@manager)", new { application, manager });
+    }
+
+    static Task<Guid> ShareDemoPassport(Tx tx, Guid application, DateTime at, PassportContent content) => tx.One<Guid>("""
+        insert into passport_snapshots(application_id,revision,source_version,content,shared_at)
+        values(@application,1,1,cast(@json as jsonb),@at) returning id
+        """, new { application, at, json = JsonSerializer.Serialize(content, PassportJson) });
+
+    static Task<int> DemoReview(Tx tx, Guid application, Guid user, DateTime at, string summary, CriterionScore[] scores) => tx.Execute("""
+        insert into decision_reviews(application_id,user_id,scores,summary,recommendation,version,submitted_at)
+        values(@application,@user,cast(@json as jsonb),@summary,'Advance',2,@at)
+        """, new { application, user, at, summary, json = JsonSerializer.Serialize(scores) });
 
     /// <summary>
     /// Moves every showcase date forward by whole days, so upcoming interviews and recent
@@ -201,6 +258,15 @@ public sealed partial class Store
         await tx.Execute("update history set created_at=created_at+make_interval(days=>@days) where application_id in(select id from applications where company_id=@company)", args);
         await tx.Execute("update candidate_journey set due_at=due_at+make_interval(days=>@days),published_at=published_at+make_interval(days=>@days) where application_id in(select id from applications where company_id=@company)", args);
         await tx.Execute("update interviews set starts_at=starts_at+make_interval(days=>@days),ends_at=ends_at+make_interval(days=>@days) where company_id=@company", args);
+        await tx.Execute("update decision_rooms set decided_at=decided_at+make_interval(days=>@days) where application_id in(select id from applications where company_id=@company)", args);
+        await tx.Execute("update decision_reviews set submitted_at=submitted_at+make_interval(days=>@days) where application_id in(select id from applications where company_id=@company)", args);
+        // Snapshots refuse updates by design: they are shared again under the same id, which reviews cite.
+        var shared = await tx.List<PassportSnapshotRow>("delete from passport_snapshots where application_id in(select id from applications where company_id=@company) returning id,application_id,revision,source_version,content::text,shared_at", args);
+        foreach (var row in shared)
+            await tx.Execute("""
+                insert into passport_snapshots(id,application_id,revision,source_version,content,shared_at)
+                values(@Id,@ApplicationId,@Revision,@SourceVersion,cast(@Content as jsonb),@at)
+                """, new { row.Id, row.ApplicationId, row.Revision, row.SourceVersion, row.Content, at = row.SharedAt.AddDays(days) });
         await tx.Execute("update applications set created_at=created_at+make_interval(days=>@days),closed_at=closed_at+make_interval(days=>@days) where company_id=@company", args);
         return days;
     });

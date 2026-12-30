@@ -5,7 +5,13 @@
 >
   <span class="workspace-date">{{ date | date: 'EEEE d MMMM' }}</span>
   <button class="secondary" (click)="s.reload()" [disabled]="s.busy()">↻ Actualiser</button>
-  <button class="primary" (click)="s.go('jobs')"><tf-icon name="plus" /> Gérer les offres</button>
+  <button class="primary" (click)="s.go('jobs')">
+    @if (s.canWrite()) {
+      <tf-icon name="plus" /> Gérer les offres
+    } @else {
+      Voir les offres
+    }
+  </button>
 </tf-page-header>
 <tf-card class="focus-strip"
   ><div class="today-panel">

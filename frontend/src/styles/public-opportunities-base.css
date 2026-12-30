@@ -363,16 +363,16 @@ tf-careers .hero {
   scroll-margin-top: 24px;
   height: 1px;
 }
-tf-careers > .section-heading h2 {
+:host > .section-heading h2 {
   font-size: 27px;
   font-weight: 550;
   letter-spacing: -1px;
 }
-tf-careers .section-heading .eyebrow {
+:host .section-heading .eyebrow {
   font-size: 11px;
   color: var(--primary);
 }
-tf-careers .company-intro {
+:host .company-intro {
   background: var(--canvas);
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -557,13 +557,13 @@ tf-careers .company-intro {
   .career-visual-footer {
     font-size: 10px;
   }
-  tf-careers > .section-heading h2 {
+  :host > .section-heading h2 {
     font-size: 23px;
   }
   .company-intro .eyebrow {
     line-height: 1.6;
   }
-  tf-careers .company-intro {
+  :host .company-intro {
     padding: 17px;
   }
   .company-intro a {

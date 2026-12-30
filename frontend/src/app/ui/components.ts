@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { Icon } from '../core/icon';
 import { DEPTH, TfTilt } from './depth';
@@ -63,14 +64,14 @@ export class TfAvatar {
 }
 @Component({
   selector: 'tf-stat',
-  imports: [Icon, TfTilt],
+  imports: [Icon, TfTilt, DecimalPipe],
   template: `<article class="stat-card" tfTilt>
     <div class="stat-heading">
       <span>{{ label() }}</span
       ><tf-icon [name]="icon()" />
     </div>
     <div class="stat-value-row">
-      <strong>{{ value() }}</strong
+      <strong>{{ value() | number: '1.0-1' }}</strong
       ><ng-content />
     </div>
     <small>{{ detail() }}</small>

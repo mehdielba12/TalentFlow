@@ -78,6 +78,18 @@ public sealed class DemoAndReliabilityTests(DatabaseFixture db)
             Assert.Equal(10, await store.RefreshPublicDemo());
             Assert.Equal(0, await store.RefreshPublicDemo());
             Assert.True(await store.One<long>("select count(*) from interviews where starts_at>now()") >= 3);
+            // The showcase holds one concluded panel, citing a shared project, and one that stays sealed.
+            var company = await store.One<Guid>("select id from companies where slug=@Slug", new { DemoMode.Slug });
+            async Task<DecisionRoomView> Room(string name) => (await store.ReadDecisionRoom(
+                await store.One<Guid>("select id from applications where name=@name and company_id=@company", new { name, company }), company, Guid.NewGuid()))!;
+            var concluded = await Room("Nour Idrissi");
+            Assert.Equal("Advance", concluded.Conclusion);
+            Assert.Equal(2, concluded.Reviews.Count);
+            var cited = concluded.Reviews.SelectMany(r => r.Scores).First(s => s.Source is not null).Source!;
+            Assert.True(await store.Exists("select 1 from passport_snapshots where id=@SnapshotId", new { cited.SnapshotId }));
+            var sealedRoom = await Room("Youssef Alaoui");
+            Assert.False(sealedRoom.Revealed);
+            Assert.Empty(sealedRoom.Reviews);
             Assert.False(await store.Exists("select 1 from applications where created_at>now()"));
         }
         finally

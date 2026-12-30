@@ -25,6 +25,7 @@ public static class IdentityEndpoints
             id = u.FindFirstValue(ClaimTypes.NameIdentifier),
             companyId = u.CompanyOrNull(),
             companyName = u.CompanyOrNull() is Guid company ? await db.One<string>("select name from companies where id=@company", new { company }) : null,
+            demo = u.IsDemoVisitor(),
         })).RequireAuthorization();
         auth.MapPost("/logout", async (HttpContext ctx) =>
         {
