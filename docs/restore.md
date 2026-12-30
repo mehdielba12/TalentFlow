@@ -59,7 +59,7 @@ outside the application. Keep S3 versioning as additional protection where avail
 
 ## Reproducible local drill
 
-Start the **full** local profile as described in [STATUS.md](STATUS.md), then run:
+Start the **full** local profile as described in the [README](../README.md), then run:
 
 ```powershell
 ./scripts/verify-backup-s3.ps1

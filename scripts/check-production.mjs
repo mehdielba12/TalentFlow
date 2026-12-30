@@ -36,7 +36,7 @@ export function validateProduction(env, read = (path) => readFileSync(resolve(pa
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const path = resolve(process.argv[2] || '.env.production');
-  if (!existsSync(path)) { console.error('Configuration de production absente. Consultez docs/production-readiness.md.'); process.exitCode=1; }
+  if (!existsSync(path)) { console.error('Configuration de production absente. Consultez docs/production.md.'); process.exitCode=1; }
   else {
     const env = parseEnv(readFileSync(path,'utf8'));
     const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');

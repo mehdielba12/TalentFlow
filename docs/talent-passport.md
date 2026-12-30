@@ -1,7 +1,5 @@
 # Talent Passport
 
-21 octobre 2026. Première version locale, sur la base existante Decision Room et Candidate Journey.
-
 ## Parcours
 
 1. **Mon espace candidat → Talent Passport** : présentation, compétences et projets.
@@ -74,7 +72,3 @@ efface également son Passport privé et toutes ses candidatures avec leurs copi
 - `e2e/talent-passport.spec.ts` : création dans l’interface, candidature avec partage,
   citation en commission, modification privée, partage d’une nouvelle version,
   conservation du projet cité et refus d’accès d’une autre entreprise.
-- Captures locales : `test-results/talent-passport/`, à 360 px, clair/sombre.
-
-Résultats de validation datés dans `STATUS.md`. Aucun commit, push ou déploiement
-public ne fait partie de cette livraison locale.

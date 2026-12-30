@@ -10,14 +10,14 @@ for (const width of [1366, 390])
       page.on('pageerror', (e) => errors.push(e.message));
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       await page.addInitScript((theme) => localStorage.setItem('talentflow-theme', theme), theme);
-      mkdirSync('../docs/screenshots/pro', { recursive: true });
+      mkdirSync('../test-results/screenshots', { recursive: true });
       const capture = async (name: string) => {
         await page.evaluate(() => document.fonts.ready);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,
         );
         await page.screenshot({
-          path: `../docs/screenshots/pro/${name}-${width}-${theme}.png`,
+          path: `../test-results/screenshots/${name}-${width}-${theme}.png`,
           fullPage: true,
           animations: 'disabled',
         });

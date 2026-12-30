@@ -123,7 +123,7 @@ for (const width of [1366, 390])
       page.on('pageerror', (error) => errors.push(error.message));
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       await page.addInitScript((theme) => localStorage.setItem('talentflow-theme', theme), theme);
-      const directory = '../docs/screenshots/complete';
+      const directory = '../test-results/screenshots/complete';
       mkdirSync(directory, { recursive: true });
       async function capture(name: string) {
         await expect(page.locator('.loading')).toHaveCount(0);

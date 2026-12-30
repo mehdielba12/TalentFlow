@@ -16,8 +16,6 @@ deploy/monitoring/alertmanager.production.yml
 deploy/secrets/
 
 # Local tools, personal documents and generated working files.
-.idea/
-
 .vscode/
 .idea/
 /output/
@@ -44,7 +42,3 @@ credentials.json
 service-account*.json
 appsettings.Local.json
 appsettings.*.local.json
-
-
-/.git-ancien/
-

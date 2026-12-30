@@ -40,7 +40,7 @@ les relances devenues obsolètes. Elle recontrôle aussi la plage ouvrée lors d
 Le dossier est verrouillé pendant cet envoi pour sérialiser la clôture avec le début de livraison ;
 le timeout SMTP est de quinze secondes. L’historique distingue création et livraison : un événement
 créé ne signifie pas qu’un email est arrivé. La limite SMTP « au moins une fois » reste documentée
-dans `production-readiness.md`.
+dans [production.md](production.md).
 
 Les préférences de parcours couvrent application et email. Côté candidat, la préférence générale
 des mises à jour continue aussi de s’appliquer aux emails. Les textes de notification sont génériques.
@@ -61,5 +61,3 @@ Aucun changement de statut, aucune conclusion ou publication de feedback n’est
   `journey_in_app`/`journey_email` dans la réponse existante.
 - `GET /api/candidate/documents/usage` : nombre, octets et limites du compte courant.
 - `GET /api/operations/calendar-deletions` et `POST .../{id}/retry` : opérations Manager, entreprise courante.
-
-Les ajustements sont portés par les migrations 13 (stabilisation) et 14 (automatisation).

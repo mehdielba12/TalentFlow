@@ -15,7 +15,7 @@ for (const width of [1366, 390])
       await page.getByLabel('Mot de passe', { exact: true }).fill(password);
       await page.getByRole('button', { name: 'Se connecter →', exact: true }).click();
       await expect(page).toHaveURL(/dashboard$/);
-      mkdirSync('../docs/screenshots', { recursive: true });
+      mkdirSync('../test-results/screenshots', { recursive: true });
       for (const route of ['dashboard', 'reports']) {
         await page.goto('/' + route);
         await expect(page.locator('tf-area-chart svg')).toBeVisible();
@@ -35,7 +35,7 @@ for (const width of [1366, 390])
         );
         await page.locator('h1').click();
         await page.screenshot({
-          path: `../docs/screenshots/${route}-${width}-${theme}-charts.png`,
+          path: `../test-results/screenshots/${route}-${width}-${theme}-charts.png`,
           fullPage: true,
         });
         if (route === 'reports') {

@@ -1,7 +1,5 @@
 # Decision Room et Candidate Journey
 
-21 octobre 2026. Première version fonctionnelle, ajoutée au travail local existant.
-
 ## Decision Room
 
 Depuis **Candidatures → Ouvrir → Decision Room**, un recruteur définit de 1 à 8
@@ -75,7 +73,3 @@ et liste des suivis. Les styles utilisent les tokens existants et les deux thèm
   ancien dossier, le changement d’entreprise et les actions sur parcours clos.
 - Navigateur : `e2e/decision-journey.spec.ts` suit une candidature fictive avec trois
   sessions indépendantes et vérifie le rendu à 360 px, en clair et en sombre.
-- Captures de cette exécution : `test-results/decision-journey/` (non suivies par Git).
-
-Les résultats finaux de validation sont consignés dans `STATUS.md`. Aucun commit,
-push ou déploiement public ne fait partie de cette étape.

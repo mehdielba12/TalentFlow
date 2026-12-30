@@ -1,6 +1,6 @@
 # TalentFlow frontend
 
-Angular 21. La référence du projet est [docs/STATUS.md](../docs/STATUS.md).
+Angular 21. Voir [l’architecture](../docs/architecture.md).
 
 - `npm ci` : installation reproductible.
 - `npm test` : tests Vitest via le builder Angular.
